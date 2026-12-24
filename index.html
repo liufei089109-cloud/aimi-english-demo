@@ -1,0 +1,2277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>艾米国际少儿英语 · 教务工作台与小程序演示</title>
+  <style>
+    .app-shell {
+      --bg: #f3f5f9;
+      --card: #ffffff;
+      --sidebar: #f8fafc;
+      --content: #eef2f7;
+      --border: #e2e8f0;
+      --border-soft: #edf2f7;
+      --fg: #0f172a;
+      --fg-muted: #64748b;
+      --fg-subtle: #94a3b8;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --error: #dc2626;
+      --error-bg: #fef2f2;
+      --brand: #1d4ed8;
+      --brand-dark: #1e40af;
+      --brand-soft: rgba(29, 78, 216, 0.10);
+      --radius: 12px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 30px -10px rgba(15, 23, 42, 0.14);
+      --shadow-phone: 0 22px 48px -14px rgba(15, 23, 42, 0.25);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    button { cursor: pointer; border: none; background: transparent; color: inherit; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* 通用工具样式 */
+    .brand-bg { background: var(--brand); color: #ffffff; }
+    .brand-bg:hover { background: var(--brand-dark); }
+    .brand-text { color: var(--brand); }
+    .brand-soft { background: var(--brand-soft); color: var(--brand); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+    .btn-primary { background: var(--brand); color: #ffffff; }
+    .btn-primary:hover { background: var(--brand-dark); }
+    .btn-outline { background: var(--card); border: 1px solid var(--border); color: var(--fg); }
+    .btn-outline:hover { background: var(--content); }
+    .btn-soft { background: var(--brand-soft); color: var(--brand); }
+    .btn-soft:hover { filter: brightness(0.95); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
+    .btn-block { width: 100%; padding: 9px 14px; }
+
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--fg);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px var(--brand-soft);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .badge-brand { background: var(--brand-soft); color: var(--brand); }
+    .badge-success { background: var(--success-bg); color: var(--success); }
+    .badge-warning { background: var(--warning-bg); color: var(--warning); }
+    .badge-error { background: var(--error-bg); color: var(--error); }
+
+    /* 顶栏：白标控制栏（可用 ?clean=1 隐藏） */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+    }
+    .topbar-inner {
+      max-width: 1520px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .org-input {
+      width: 175px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .color-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .color-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1px var(--border);
+      transition: transform 0.15s;
+    }
+    .color-dot:hover { transform: scale(1.15); }
+    .color-dot.active { box-shadow: 0 0 0 2px var(--fg); }
+
+    .seg-control {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .seg-btn {
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--fg-muted);
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .seg-btn.active {
+      background: var(--brand);
+      color: #ffffff;
+    }
+
+    /* 实时同步条 */
+    .sync-bar {
+      background: var(--content);
+      border-bottom: 1px solid var(--border);
+      padding: 7px 16px;
+      font-size: 12px;
+      color: var(--fg-muted);
+    }
+    .sync-bar-inner {
+      max-width: 1520px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .sync-msg {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* 移动端便捷切换栏 */
+    .mobile-switcher {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* 主布局 */
+    .main-wrap {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 18px 16px 32px;
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+    }
+
+    /* 左侧 Web 工作台 */
+    .web-shell {
+      flex: 1;
+      min-width: 0;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      overflow: hidden;
+      min-height: 700px;
+    }
+
+    .web-sidebar {
+      width: 212px;
+      flex-shrink: 0;
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+    }
+    .brand-box {
+      padding: 16px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--brand);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      letter-spacing: 0.5px;
+    }
+    .brand-title { font-weight: 700; font-size: 14px; color: var(--fg); }
+    .brand-sub { font-size: 12px; color: var(--fg-muted); }
+
+    .web-nav {
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--fg-muted);
+      transition: all 0.15s;
+      text-align: left;
+      white-space: nowrap;
+    }
+    .nav-item:hover { background: var(--content); color: var(--fg); }
+    .nav-item.active { background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+    .nav-left { display: flex; align-items: center; gap: 8px; }
+    .nav-badge {
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--warning-bg);
+      color: var(--warning);
+    }
+    .nav-item.active .nav-badge { background: var(--brand); color: #fff; }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .avatar-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-weight: 700;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .web-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+    }
+    .page-header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 15px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .page-title { margin: 0; font-size: 16px; font-weight: 700; }
+    .page-sub { margin: 2px 0 0; font-size: 12px; color: var(--fg-muted); }
+    .page-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .leave-alert {
+      background: var(--warning-bg);
+      border-bottom: 1px solid #fde68a;
+      padding: 10px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .page-body {
+      padding: 18px 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow-y: auto;
+    }
+
+    /* 卡片与网格 */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card-flush { padding: 0; overflow: hidden; }
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .card-title { margin: 0; font-size: 14px; font-weight: 700; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .kpi-label { font-size: 12px; color: var(--fg-muted); }
+    .kpi-value { font-size: 24px; font-weight: 800; margin-top: 6px; line-height: 1.2; }
+    .kpi-unit { font-size: 12px; font-weight: 500; color: var(--fg-muted); }
+    .kpi-note { font-size: 12px; color: var(--fg-muted); margin-top: 6px; }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 3fr 2fr;
+      gap: 14px;
+    }
+    .three-col {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .schedule-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    /* 柱状图 */
+    .bar-chart {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      align-items: end;
+      height: 156px;
+      padding-top: 16px;
+    }
+    .bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      height: 100%;
+    }
+    .bar-fill {
+      width: 100%;
+      max-width: 30px;
+      border-radius: 6px 6px 2px 2px;
+      background: var(--brand);
+      transition: height 0.3s ease;
+    }
+
+    /* 表格 */
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; }
+    th {
+      padding: 10px 12px;
+      color: var(--fg-muted);
+      font-weight: 600;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      background: var(--sidebar);
+    }
+    td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border-soft);
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #fafbfd; }
+
+    /* 点名行 */
+    .att-row {
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .att-row:last-child { border-bottom: none; }
+
+    /* 音频条 */
+    .audio-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--fg);
+      transition: all 0.15s;
+    }
+    .audio-btn:hover { background: var(--content); }
+    .audio-btn.playing { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); }
+    .wave-bars { display: inline-flex; align-items: center; gap: 2px; height: 14px; }
+    .wave-bar { width: 3px; border-radius: 999px; background: currentColor; }
+    @keyframes wavePulse {
+      0%, 100% { transform: scaleY(0.4); }
+      50% { transform: scaleY(1); }
+    }
+    .playing .wave-bar { animation: wavePulse 0.72s ease-in-out infinite; }
+    .playing .wave-bar:nth-child(2) { animation-delay: 0.12s; }
+    .playing .wave-bar:nth-child(3) { animation-delay: 0.24s; }
+    .playing .wave-bar:nth-child(4) { animation-delay: 0.36s; }
+    .playing .wave-bar:nth-child(5) { animation-delay: 0.48s; }
+
+    /* 右侧微信小程序模拟器 */
+    .mini-col {
+      width: 368px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 72px;
+    }
+    .mini-role-card {
+      width: 100%;
+      max-width: 356px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
+    }
+    .phone-frame {
+      width: 356px;
+      max-width: 100%;
+      height: 672px;
+      border-radius: 36px;
+      border: 8px solid #1e293b;
+      background: var(--bg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: var(--shadow-phone);
+    }
+    .mini-header {
+      background: var(--brand);
+      color: #ffffff;
+      padding: 12px 16px 11px;
+      flex-shrink: 0;
+      user-select: none;
+    }
+    .mini-status {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      opacity: 0.9;
+      margin-bottom: 8px;
+    }
+    .mini-nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .wx-capsule {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .wx-capsule-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      border: 2px solid #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .wx-capsule-dot::after {
+      content: "";
+      width: 4px;
+      height: 4px;
+      border-radius: 999px;
+      background: #fff;
+    }
+    .mini-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .mini-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px;
+    }
+    .mini-hero {
+      background: var(--brand);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .mini-progress-track {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.25);
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .mini-progress-fill {
+      height: 100%;
+      background: #ffffff;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+    .mini-tabbar {
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      padding: 7px 6px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      flex-shrink: 0;
+    }
+    .mini-tab-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 3px 0;
+      font-size: 12px;
+      color: var(--fg-muted);
+    }
+    .mini-tab-btn.active { color: var(--brand); font-weight: 700; }
+
+    /* 微信顶部推送仿真弹窗 */
+    .wx-push {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      top: 78px;
+      z-index: 20;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      animation: slideDown 0.2s ease-out;
+    }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 弹窗与 Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.52);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-body {
+      padding: 18px;
+      max-height: 76vh;
+      overflow-y: auto;
+    }
+    .form-group { margin-bottom: 12px; }
+    .form-label { display: block; font-size: 12px; color: var(--fg-muted); margin-bottom: 5px; font-weight: 500; }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    /* 响应式：平板与手机微信打开自适应 */
+    @media (max-width: 1120px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .two-col { grid-template-columns: 1fr; }
+      .schedule-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 960px) {
+      .desktop-only { display: none !important; }
+      .mobile-switcher { display: flex; }
+      .main-wrap { padding: 12px 10px 28px; flex-direction: column; align-items: center; }
+      .web-shell { flex-direction: column; width: 100%; min-height: auto; }
+      .web-sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
+      .web-nav { flex-direction: row; overflow-x: auto; padding: 8px; }
+      .sidebar-footer { display: none; }
+      .page-header, .page-body { padding: 14px; }
+      .mini-col { position: static; width: 100%; }
+      .phone-frame { width: 100%; max-width: 420px; height: 640px; border-width: 6px; border-radius: 26px; }
+      .three-col { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 520px) {
+      .schedule-grid { grid-template-columns: 1fr; }
+      .org-input { width: 140px; }
+    }
+  </style>
+</head>
+<body class="app-shell">
+
+  <!-- 顶部白标换皮演示控制栏（访问 URL 加 ?clean=1 可自动隐藏） -->
+  <header id="demoTopbar" class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <span class="badge badge-brand">可复制白标演示</span>
+        <input id="orgNameInput" class="input org-input" type="text" maxlength="18" value="艾米国际少儿英语" placeholder="输入机构名实时换皮" />
+        <div class="color-dots" title="切换品牌色">
+          <button class="color-dot active" data-color="blue" onclick="setTheme('blue')" style="background:#1d4ed8" aria-label="国际学院蓝"></button>
+          <button class="color-dot" data-color="green" onclick="setTheme('green')" style="background:#059669" aria-label="常春藤绿"></button>
+          <button class="color-dot" data-color="orange" onclick="setTheme('orange')" style="background:#ea580c" aria-label="活力橙"></button>
+          <button class="color-dot" data-color="red" onclick="setTheme('red')" style="background:#b91c1c" aria-label="剑桥红"></button>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="seg-control desktop-only">
+          <button id="mode-split" class="seg-btn active" onclick="setViewMode('split')">双端联动</button>
+          <button id="mode-web" class="seg-btn" onclick="setViewMode('web')">仅工作台</button>
+          <button id="mode-mini" class="seg-btn" onclick="setViewMode('mini')">仅小程序</button>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="toggleCleanPreview()" title="隐藏顶栏，模拟纯客户定制界面">纯净视图</button>
+        <button class="btn btn-outline btn-sm" onclick="resetDemoData()">重置演示</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 手机端专用顶栏切换（微信打开体验极佳） -->
+  <div id="mobileSwitcher" class="mobile-switcher">
+    <div class="truncate" style="font-weight:700; font-size:14px;" id="mobileOrgLabel">艾米国际少儿英语</div>
+    <div class="seg-control">
+      <button id="m-mode-mini" class="seg-btn active" onclick="setMobileView('mini')">微信小程序</button>
+      <button id="m-mode-web" class="seg-btn" onclick="setMobileView('web')">教务工作台</button>
+    </div>
+  </div>
+
+  <!-- 数据共享实时反馈提示条 -->
+  <div id="syncBar" class="sync-bar">
+    <div class="sync-bar-inner">
+      <div class="sync-msg">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="brand-text" style="flex-shrink:0;">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+        <span id="syncText">双端数据实时互通：在电脑工作台点名、排课、续费或批改口语作业，微信小程序将即时同步更新。</span>
+      </div>
+      <span id="cleanRestoreBtn" class="hidden">
+        <button class="btn btn-soft btn-sm" onclick="toggleCleanPreview()">显示换皮栏</button>
+      </span>
+    </div>
+  </div>
+
+  <!-- 主工作区 -->
+  <main class="main-wrap">
+
+    <!-- 左侧：电脑端机构工作台 -->
+    <section id="webPanel" class="web-shell">
+      <aside class="web-sidebar">
+        <div class="brand-box">
+          <div id="webLogo" class="brand-logo">艾米</div>
+          <div style="min-width:0;">
+            <div id="webOrgTitle" class="brand-title truncate">艾米国际少儿英语</div>
+            <div class="brand-sub truncate">教务管理工作台</div>
+          </div>
+        </div>
+
+        <nav id="webNav" class="web-nav"></nav>
+
+        <div class="sidebar-footer">
+          <div class="avatar-circle">校</div>
+          <div style="min-width:0;">
+            <div style="font-size:12px; font-weight:600;" class="truncate">王校长（管理员）</div>
+            <div style="font-size:12px; color:var(--fg-muted);" class="truncate">总校区 · 专属版</div>
+          </div>
+        </div>
+      </aside>
+
+      <div class="web-main">
+        <div class="page-header">
+          <div>
+            <h1 id="pageTitle" class="page-title">经营总览</h1>
+            <p id="pageSub" class="page-sub">实时查看校区课表、课消、续费预警与口语作业点评</p>
+          </div>
+          <div id="pageActions" class="page-actions"></div>
+        </div>
+
+        <div id="leaveAlertBar" class="leave-alert hidden"></div>
+
+        <div id="webContent" class="page-body"></div>
+      </div>
+    </section>
+
+    <!-- 右侧：微信小程序实时模拟器 -->
+    <aside id="miniPanel" class="mini-col">
+      <div class="mini-role-card">
+        <span style="font-size:12px; font-weight:600; color:var(--fg-muted);">小程序身份：</span>
+        <div class="seg-control">
+          <button id="role-parent" class="seg-btn active" onclick="setMiniRole('parent')">家长端 (林小宇)</button>
+          <button id="role-teacher" class="seg-btn" onclick="setMiniRole('teacher')">老师端 (Lily)</button>
+        </div>
+      </div>
+
+      <div class="phone-frame">
+        <div class="mini-header">
+          <div class="mini-status">
+            <span class="mono" style="font-weight:600;">16:28</span>
+            <span class="mono">5G · 96%</span>
+          </div>
+          <div class="mini-nav-row">
+            <div id="miniOrgTitle" class="truncate" style="font-weight:700; font-size:15px;">艾米国际少儿英语</div>
+            <div class="wx-capsule">
+              <span style="letter-spacing:1.5px; line-height:1;">•••</span>
+              <span style="width:1px; height:12px; background:rgba(255,255,255,0.35);"></span>
+              <span class="wx-capsule-dot"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 微信服务通知仿真卡片 -->
+        <div id="wxPushToast" class="wx-push hidden">
+          <div class="brand-logo" style="width:28px; height:28px; border-radius:8px; font-size:12px;">微</div>
+          <div style="flex:1; min-width:0;">
+            <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700;">
+              <span>微信服务通知</span>
+              <span style="color:var(--fg-subtle); font-weight:400;">刚刚</span>
+            </div>
+            <div id="wxPushMsg" style="font-size:12px; color:var(--fg-muted); margin-top:2px; line-height:1.4;"></div>
+          </div>
+        </div>
+
+        <div id="miniBody" class="mini-body"></div>
+        <div id="miniTabBar" class="mini-tabbar"></div>
+      </div>
+
+      <p style="font-size:12px; color:var(--fg-muted); text-align:center; margin:0; max-width:340px;">
+        提示：在工作台点名、续费或批改口语作业，或在手机端点击「请假」「提交跟读」，双端数据实时同步。
+      </p>
+    </aside>
+  </main>
+
+  <!-- 通用弹窗 -->
+  <div id="modalBackdrop" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="modalTitle" style="margin:0; font-size:14px; font-weight:700;">操作</h2>
+        <button onclick="closeModal()" style="font-size:20px; color:var(--fg-muted); padding:0 4px;">&times;</button>
+      </div>
+      <div id="modalContent" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 轻提示 -->
+  <div id="webToast" class="toast hidden"></div>
+
+  <script>
+    const THEMES = {
+      blue:   { main: '#1d4ed8', dark: '#1e40af', soft: 'rgba(29, 78, 216, 0.10)' },
+      green:  { main: '#059669', dark: '#047857', soft: 'rgba(5, 150, 105, 0.10)' },
+      orange: { main: '#ea580c', dark: '#c2410c', soft: 'rgba(234, 88, 12, 0.10)' },
+      red:    { main: '#b91c1c', dark: '#991b1b', soft: 'rgba(185, 28, 28, 0.10)' }
+    };
+
+    const STORAGE_KEY = 'aimi_english_client_demo_v1';
+
+    function getUrlParams() {
+      const p = new URLSearchParams(window.location.search);
+      return {
+        org: p.get('org') || '',
+        color: p.get('color') || '',
+        clean: p.get('clean') === '1'
+      };
+    }
+
+    function getDefaultState() {
+      const params = getUrlParams();
+      const orgName = params.org ? params.org.trim() : '艾米国际少儿英语';
+      const themeKey = THEMES[params.color] ? params.color : 'blue';
+
+      return {
+        brand: {
+          name: orgName,
+          theme: themeKey
+        },
+        cleanMode: params.clean,
+        viewMode: 'split',
+        mobileView: 'mini',
+        webTab: 'dashboard',
+        miniRole: 'parent',
+        miniTab: 'home',
+        selectedClassId: 'cls_ket',
+        scheduleFilterTeacher: 'all',
+        studentSearch: '',
+        playingAudioId: null,
+        teachers: [
+          { id: 't_lily', name: 'Lily（中教主讲）', type: '中教', ratePerHour: 120, completedLessons: 18 },
+          { id: 't_mike', name: 'Teacher Mike（外教）', type: '外教', ratePerHour: 240, completedLessons: 12 },
+          { id: 't_emma', name: 'Emma（自然拼读）', type: '中教', ratePerHour: 110, completedLessons: 14 }
+        ],
+        classes: [
+          {
+            id: 'cls_ket',
+            name: 'KET 剑桥冲刺精英 A 班',
+            level: 'KET 备考',
+            textbook: 'Compact KET for Schools',
+            teacherId: 't_lily',
+            room: '201 互动语音室',
+            day: '周四',
+            time: '16:30-18:00',
+            hoursPerClass: 2,
+            todayChecked: false
+          },
+          {
+            id: 'cls_phonics',
+            name: '自然拼读 Phonics L2 启蒙班',
+            level: '自然拼读 L2',
+            textbook: 'Oxford Phonics World 2',
+            teacherId: 't_emma',
+            room: '102 绘本教室',
+            day: '周五',
+            time: '17:00-18:00',
+            hoursPerClass: 1.5,
+            todayChecked: true
+          },
+          {
+            id: 'cls_oral',
+            name: '外教浸入式情景口语小班',
+            level: 'Power Up L3',
+            textbook: 'Cambridge Power Up 3',
+            teacherId: 't_mike',
+            room: '203 多媒体室',
+            day: '周六',
+            time: '10:00-11:30',
+            hoursPerClass: 2,
+            todayChecked: false
+          },
+          {
+            id: 'cls_movers',
+            name: '剑桥少儿 Movers 进阶班',
+            level: 'Movers L2',
+            textbook: 'Cambridge Fun for Movers',
+            teacherId: 't_lily',
+            room: '201 互动语音室',
+            day: '周日',
+            time: '14:00-15:30',
+            hoursPerClass: 2,
+            todayChecked: false
+          }
+        ],
+        students: [
+          { id: 's_1', name: '林小宇', enName: 'Leo', classId: 'cls_ket', level: 'KET 备考', textbook: 'Compact KET', remainHours: 16, totalHours: 40, parentPhone: '138****4521' },
+          { id: 's_2', name: '周诗涵', enName: 'Chloe', classId: 'cls_ket', level: 'KET 备考', textbook: 'Compact KET', remainHours: 4, totalHours: 40, parentPhone: '139****8812' },
+          { id: 's_3', name: '陈思远', enName: 'Lucas', classId: 'cls_ket', level: 'KET 备考', textbook: 'Compact KET', remainHours: 12, totalHours: 32, parentPhone: '136****1029' },
+          { id: 's_4', name: '赵梓萱', enName: 'Mia', classId: 'cls_phonics', level: '自然拼读 L2', textbook: 'Oxford Phonics 2', remainHours: 3, totalHours: 30, parentPhone: '137****6634' },
+          { id: 's_5', name: '王俊熙', enName: 'Max', classId: 'cls_oral', level: 'Power Up L3', textbook: 'Power Up 3', remainHours: 22, totalHours: 48, parentPhone: '158****2210' },
+          { id: 's_6', name: '孙语桐', enName: 'Grace', classId: 'cls_movers', level: 'Movers L2', textbook: 'Fun for Movers', remainHours: 5, totalHours: 36, parentPhone: '186****9077' }
+        ],
+        attendanceDraft: { s_1: 'present', s_2: 'present', s_3: 'leave' },
+        records: [
+          { id: 'r_1', studentId: 's_1', className: 'KET 剑桥冲刺精英 A 班', teacher: 'Lily（中教主讲）', type: '消课', delta: -2, remainAfter: 16, time: '12-21 18:02', note: 'Unit 3 阅读技巧与高频词汇精讲，Leo 课堂抢答非常积极。' },
+          { id: 'r_2', studentId: 's_1', className: '续费充值', teacher: '教务前台', type: '充值', delta: +20, remainAfter: 18, time: '12-10 15:14', note: '秋季续费 20 课时包（含剑桥真题集教材）' },
+          { id: 'r_3', studentId: 's_2', className: 'KET 剑桥冲刺精英 A 班', teacher: 'Lily（中教主讲）', type: '消课', delta: -2, remainAfter: 4, time: '12-21 18:02', note: '听力 Part 2 专项训练，需加强弱读连读练习。' }
+        ],
+        homeworks: [
+          {
+            id: 'hw_1',
+            studentId: 's_1',
+            studentName: '林小宇 (Leo)',
+            className: 'KET 剑桥冲刺精英 A 班',
+            taskTitle: 'Unit 4 原版绘本跟读《A Day at the Museum》',
+            audioDuration: '00:28',
+            submittedAt: '今天 15:40',
+            status: 'pending',
+            stars: 0,
+            comment: ''
+          },
+          {
+            id: 'hw_2',
+            studentId: 's_2',
+            studentName: '周诗涵 (Chloe)',
+            className: 'KET 剑桥冲刺精英 A 班',
+            taskTitle: 'Unit 4 原版绘本跟读《A Day at the Museum》',
+            audioDuration: '00:34',
+            submittedAt: '今天 14:15',
+            status: 'graded',
+            stars: 5,
+            comment: '发音非常饱满！museum 和 dinosaur 的重音把握很准确，继续保持！'
+          },
+          {
+            id: 'hw_3',
+            studentId: 's_1',
+            studentName: '林小宇 (Leo)',
+            className: 'KET 剑桥冲刺精英 A 班',
+            taskTitle: 'KET 情景对话口语打卡 Part 1',
+            audioDuration: '00:22',
+            submittedAt: '12-21 20:10',
+            status: 'graded',
+            stars: 5,
+            comment: '流利度进步很大，注意一般过去时动词 ed 的尾音清浊区分。'
+          }
+        ],
+        leaveRequests: [],
+        payments: [
+          { id: 'p_1', studentName: '王俊熙 (Max)', item: '外教口语 48 课时年卡', tuition: 6800, materialFee: 260, method: '微信转账', date: '12-22 11:20' },
+          { id: 'p_2', studentName: '林小宇 (Leo)', item: 'KET 冲刺续费 20 课时', tuition: 3200, materialFee: 180, method: '支付宝', date: '12-10 15:14' },
+          { id: 'p_3', studentName: '陈思远 (Lucas)', item: 'KET 冲刺常规 32 课时', tuition: 4960, materialFee: 180, method: '微信转账', date: '12-03 19:05' }
+        ],
+        weeklyConsumption: [
+          { day: '周一', hours: 14 },
+          { day: '周二', hours: 18 },
+          { day: '周三', hours: 16 },
+          { day: '周四', hours: 22 },
+          { day: '周五', hours: 26 },
+          { day: '周六', hours: 42 },
+          { day: '周日', hours: 38 }
+        ]
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      const params = getUrlParams();
+      if (params.org || params.color || params.clean) {
+        return getDefaultState();
+      }
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return getDefaultState();
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function resetDemoData() {
+      state = getDefaultState();
+      saveState();
+      renderAll();
+      showToast('已恢复初始演示数据');
+    }
+
+    function setTheme(key) {
+      if (!THEMES[key]) return;
+      state.brand.theme = key;
+      saveState();
+      renderAll();
+    }
+
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      saveState();
+      renderLayout();
+    }
+
+    function setMobileView(view) {
+      state.mobileView = view;
+      saveState();
+      renderLayout();
+    }
+
+    function toggleCleanPreview() {
+      state.cleanMode = !state.cleanMode;
+      saveState();
+      renderLayout();
+    }
+
+    function setWebTab(tab) {
+      state.webTab = tab;
+      saveState();
+      renderWeb();
+    }
+
+    function setMiniRole(role) {
+      state.miniRole = role;
+      state.miniTab = 'home';
+      saveState();
+      renderMini();
+    }
+
+    function setMiniTab(tab) {
+      state.miniTab = tab;
+      saveState();
+      renderMini();
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('webToast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    let wxTimer = null;
+    function showWxPush(msg) {
+      const el = document.getElementById('wxPushToast');
+      document.getElementById('wxPushMsg').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(wxTimer);
+      wxTimer = setTimeout(() => el.classList.add('hidden'), 4800);
+    }
+
+    function setSyncText(msg) {
+      document.getElementById('syncText').textContent = msg;
+    }
+
+    function nowLabel() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function esc(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function getTeacher(id) { return state.teachers.find(t => t.id === id) || state.teachers[0]; }
+    function getClass(id) { return state.classes.find(c => c.id === id) || state.classes[0]; }
+
+    /* ========= 核心业务逻辑 ========= */
+
+    function setDraftStatus(studentId, status) {
+      state.attendanceDraft[studentId] = status;
+      saveState();
+      renderWeb();
+    }
+
+    function markAllPresent(classId) {
+      state.students.filter(s => s.classId === classId).forEach(s => { state.attendanceDraft[s.id] = 'present'; });
+      saveState();
+      renderWeb();
+    }
+
+    function submitAttendance(classId, sourceLabel) {
+      const cls = getClass(classId);
+      const teacher = getTeacher(cls.teacherId);
+      const list = state.students.filter(s => s.classId === classId);
+      if (!list.length) return;
+
+      let presentCount = 0;
+      let totalDeduct = 0;
+      let leoInfo = null;
+
+      list.forEach(s => {
+        const st = state.attendanceDraft[s.id] || 'present';
+        const deduct = (st === 'present' || st === 'absent') ? cls.hoursPerClass : 0;
+        if (deduct > 0) {
+          s.remainHours = Math.max(0, Number((s.remainHours - deduct).toFixed(1)));
+          totalDeduct += deduct;
+        }
+        if (st === 'present') presentCount++;
+
+        const statusCn = st === 'present' ? '出勤消课' : (st === 'leave' ? '请假不扣课时' : '旷课扣课时');
+        state.records.unshift({
+          id: 'r_' + Date.now() + '_' + s.id,
+          studentId: s.id,
+          className: cls.name,
+          teacher: teacher.name,
+          type: deduct > 0 ? '消课' : '请假',
+          delta: -deduct,
+          remainAfter: s.remainHours,
+          time: nowLabel(),
+          note: `${statusCn}（通过${sourceLabel}提交）`
+        });
+
+        if (s.id === 's_1') leoInfo = { statusCn, deduct, remain: s.remainHours };
+      });
+
+      cls.todayChecked = true;
+      teacher.completedLessons = Number((teacher.completedLessons + cls.hoursPerClass).toFixed(1));
+      const thu = state.weeklyConsumption.find(d => d.day === '周四');
+      if (thu) thu.hours = Number((thu.hours + totalDeduct).toFixed(1));
+
+      saveState();
+      renderAll();
+      showToast(`点名成功！出勤 ${presentCount} 人，共消课 ${totalDeduct} 课时，已推送微信通知`);
+      setSyncText(`通过【${sourceLabel}】完成「${cls.name}」消课，学员课时余额、师资课时费及家长小程序已全部实时更新！`);
+      if (leoInfo) {
+        showWxPush(`【${state.brand.name}】林小宇(Leo)「${cls.name}」已完成${leoInfo.statusCn}，扣减 ${leoInfo.deduct} 课时，当前剩余 ${leoInfo.remain} 课时。`);
+      }
+    }
+
+    function openRechargeModal(studentId) {
+      const s = state.students.find(x => x.id === studentId);
+      if (!s) return;
+      openModal(`学员续费充值 — ${s.name} (${s.enName})`, `
+        <form onsubmit="handleRecharge(event, '${s.id}')">
+          <div class="mini-card" style="margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; font-size:12px;">
+            <span style="color:var(--fg-muted);">当前分级：${esc(s.level)}</span>
+            <span>剩余 <strong class="brand-text mono" style="font-size:14px;">${s.remainHours}</strong> 课时</span>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">充值课时数</label>
+              <input id="rcHours" class="input mono" type="number" min="1" max="200" value="20" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">实收学费 (元)</label>
+              <input id="rcTuition" class="input mono" type="number" min="0" value="3200" required />
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">教材/教辅费 (元)</label>
+              <input id="rcMaterial" class="input mono" type="number" min="0" value="180" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">收款方式</label>
+              <select id="rcMethod" class="select">
+                <option value="微信转账">微信转账</option>
+                <option value="支付宝">支付宝</option>
+                <option value="刷卡/对公">刷卡/对公</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+            <button type="button" class="btn btn-outline" onclick="closeModal()">取消</button>
+            <button type="submit" class="btn btn-primary">确认入账并同步</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function handleRecharge(e, studentId) {
+      e.preventDefault();
+      const s = state.students.find(x => x.id === studentId);
+      const hours = Number(document.getElementById('rcHours').value) || 0;
+      const tuition = Number(document.getElementById('rcTuition').value) || 0;
+      const materialFee = Number(document.getElementById('rcMaterial').value) || 0;
+      const method = document.getElementById('rcMethod').value;
+
+      s.remainHours = Number((s.remainHours + hours).toFixed(1));
+      s.totalHours = Number((s.totalHours + hours).toFixed(1));
+
+      state.payments.unshift({
+        id: 'p_' + Date.now(),
+        studentName: `${s.name} (${s.enName})`,
+        item: `${s.level} 续费 ${hours} 课时`,
+        tuition,
+        materialFee,
+        method,
+        date: nowLabel()
+      });
+
+      state.records.unshift({
+        id: 'r_' + Date.now(),
+        studentId: s.id,
+        className: '续费充值',
+        teacher: '教务前台',
+        type: '充值',
+        delta: +hours,
+        remainAfter: s.remainHours,
+        time: nowLabel(),
+        note: `实收 ¥${tuition + materialFee}（含教材 ¥${materialFee}，${method}）`
+      });
+
+      closeModal();
+      saveState();
+      renderAll();
+      showToast(`已为 ${s.name} 充值 ${hours} 课时，财务报表与小程序已同步`);
+      setSyncText(`刚为 ${s.name} 入账续费 ${hours} 课时，家长小程序余额已实时增加！`);
+      if (s.id === 's_1') {
+        showWxPush(`【${state.brand.name}】续费成功！林小宇已到账 ${hours} 课时，当前可用总课时：${s.remainHours} 节。`);
+      }
+    }
+
+    function openAddStudentModal() {
+      const opts = state.classes.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+      openModal('录入新学员档案', `
+        <form onsubmit="handleAddStudent(event)">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">中文姓名 *</label>
+              <input id="stName" class="input" type="text" required placeholder="例如：张明轩" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">英文名 *</label>
+              <input id="stEnName" class="input" type="text" required placeholder="例如：Oliver" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">分配班级</label>
+            <select id="stClass" class="select">${opts}</select>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">首报课时</label>
+              <input id="stHours" class="input mono" type="number" min="1" value="32" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">家长手机号</label>
+              <input id="stPhone" class="input mono" type="text" value="138****9921" required />
+            </div>
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+            <button type="button" class="btn btn-outline" onclick="closeModal()">取消</button>
+            <button type="submit" class="btn btn-primary">保存学员</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function handleAddStudent(e) {
+      e.preventDefault();
+      const cls = getClass(document.getElementById('stClass').value);
+      const hours = Number(document.getElementById('stHours').value) || 20;
+      const st = {
+        id: 's_' + Date.now(),
+        name: document.getElementById('stName').value.trim(),
+        enName: document.getElementById('stEnName').value.trim(),
+        classId: cls.id,
+        level: cls.level,
+        textbook: cls.textbook,
+        remainHours: hours,
+        totalHours: hours,
+        parentPhone: document.getElementById('stPhone').value.trim()
+      };
+      state.students.unshift(st);
+      state.attendanceDraft[st.id] = 'present';
+      closeModal();
+      saveState();
+      renderAll();
+      showToast(`新学员 ${st.name} (${st.enName}) 已录入分班`);
+    }
+
+    function openAddClassModal() {
+      const opts = state.teachers.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('');
+      openModal('新增排课 / 开设新班', `
+        <form onsubmit="handleAddClass(event)">
+          <div class="form-group">
+            <label class="form-label">班级名称 *</label>
+            <input id="clName" class="input" type="text" required placeholder="例如：PET 进阶阅读写作班" />
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">分级标签</label>
+              <input id="clLevel" class="input" type="text" value="PET 备考" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">授课老师</label>
+              <select id="clTeacher" class="select">${opts}</select>
+            </div>
+          </div>
+          <div class="form-grid-3">
+            <div class="form-group">
+              <label class="form-label">星期</label>
+              <select id="clDay" class="select">
+                <option>周一</option><option>周二</option><option>周三</option><option selected>周四</option><option>周五</option><option>周六</option><option>周日</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">时间段</label>
+              <input id="clTime" class="input mono" type="text" value="18:30-20:00" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">教室</label>
+              <input id="clRoom" class="input" type="text" value="202 语音室" required />
+            </div>
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+            <button type="button" class="btn btn-outline" onclick="closeModal()">取消</button>
+            <button type="submit" class="btn btn-primary">保存并同步课表</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function handleAddClass(e) {
+      e.preventDefault();
+      const cls = {
+        id: 'cls_' + Date.now(),
+        name: document.getElementById('clName').value.trim(),
+        level: document.getElementById('clLevel').value.trim(),
+        textbook: 'Cambridge Official Prep',
+        teacherId: document.getElementById('clTeacher').value,
+        room: document.getElementById('clRoom').value.trim(),
+        day: document.getElementById('clDay').value,
+        time: document.getElementById('clTime').value.trim(),
+        hoursPerClass: 2,
+        todayChecked: false
+      };
+      state.classes.push(cls);
+      closeModal();
+      saveState();
+      renderAll();
+      showToast(`排课「${cls.name}」已添加并同步至小程序课表`);
+      setSyncText(`新增排课「${cls.name}（${cls.day} ${cls.time}）」，微信小程序课表已实时同步！`);
+    }
+
+    function openGradeModal(hwId, sourceLabel) {
+      const hw = state.homeworks.find(h => h.id === hwId);
+      if (!hw) return;
+      openModal(`英语口语点评 — ${hw.studentName}`, `
+        <form onsubmit="handleGradeHomework(event, '${hw.id}', '${sourceLabel}')">
+          <div class="mini-card" style="margin-bottom:12px; font-size:12px;">
+            <div style="font-weight:600;">${esc(hw.taskTitle)}</div>
+            <div style="color:var(--fg-muted); margin-top:3px;">音频时长 ${hw.audioDuration} · 提交于 ${hw.submittedAt}</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">星级评分</label>
+            <select id="hwStars" class="select">
+              <option value="5" selected>★★★★★（5星 · 发音优秀）</option>
+              <option value="4">★★★★☆（4星 · 表现良好）</option>
+              <option value="3">★★★☆☆（3星 · 需巩固跟读）</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">老师评语</label>
+            <textarea id="hwComment" class="textarea" rows="3" required>Well done Leo! 语音语调非常自然，连读很流畅，museum 尾音再清晰一点就满分啦！</textarea>
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+            <button type="button" class="btn btn-outline" onclick="closeModal()">取消</button>
+            <button type="submit" class="btn btn-primary">发送点评到家长端</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function handleGradeHomework(e, hwId, sourceLabel) {
+      e.preventDefault();
+      const hw = state.homeworks.find(h => h.id === hwId);
+      if (!hw) return;
+      hw.status = 'graded';
+      hw.stars = Number(document.getElementById('hwStars').value) || 5;
+      hw.comment = document.getElementById('hwComment').value.trim();
+      closeModal();
+      saveState();
+      renderAll();
+      showToast('点评已发送，家长小程序已收到通知');
+      setSyncText(`通过【${sourceLabel}】完成 ${hw.studentName} 的口语点评，家长端已同步显示星级评语！`);
+      if (hw.studentId === 's_1') {
+        showWxPush(`【${state.brand.name}】Lily老师刚点评了林小宇的英语跟读作业：获评 ${hw.stars} 颗星！`);
+      }
+    }
+
+    function submitParentVoiceHomework() {
+      state.homeworks.unshift({
+        id: 'hw_' + Date.now(),
+        studentId: 's_1',
+        studentName: '林小宇 (Leo)',
+        className: 'KET 剑桥冲刺精英 A 班',
+        taskTitle: 'Unit 5 绘本跟读《Weekend Sports》',
+        audioDuration: '00:19',
+        submittedAt: '刚刚',
+        status: 'pending',
+        stars: 0,
+        comment: ''
+      });
+      saveState();
+      renderAll();
+      showToast('提交成功！教务工作台「口语作业点评」已实时收到');
+      setSyncText('反向同步：家长刚在小程序提交了 1 条英语跟读语音，教务工作台已即时收到待批改作业！');
+    }
+
+    function submitParentLeave() {
+      if (state.leaveRequests.find(r => r.studentId === 's_1' && r.status === 'pending')) {
+        showWxPush('您已提交过本节课请假申请，请等待教务老师确认。');
+        return;
+      }
+      state.leaveRequests.unshift({
+        id: 'lv_' + Date.now(),
+        studentId: 's_1',
+        studentName: '林小宇 (Leo)',
+        className: 'KET 剑桥冲刺精英 A 班（周四 16:30）',
+        reason: '家中有事，申请顺延补课',
+        time: nowLabel(),
+        status: 'pending'
+      });
+      saveState();
+      renderAll();
+      showToast('请假已提交！教务工作台顶部已弹出待审批通知');
+      setSyncText('反向同步：家长刚在小程序点击「一键请假」，电脑工作台顶部已实时弹出审批条！');
+      showWxPush(`【${state.brand.name}】您的请假申请已提交，教务确认后将保留本次课时。`);
+    }
+
+    function approveLeave(id) {
+      const lv = state.leaveRequests.find(r => r.id === id);
+      if (!lv) return;
+      lv.status = 'approved';
+      state.attendanceDraft[lv.studentId] = 'leave';
+      saveState();
+      renderAll();
+      showToast(`已批准 ${lv.studentName} 请假，点名表已自动设为「请假不扣课时」`);
+      showWxPush(`【${state.brand.name}】教务已批准林小宇本节课的请假申请，本节不扣减课时。`);
+    }
+
+    function toggleAudioPlay(hwId) {
+      if (state.playingAudioId === hwId) {
+        state.playingAudioId = null;
+      } else {
+        state.playingAudioId = hwId;
+        setTimeout(() => {
+          if (state.playingAudioId === hwId) {
+            state.playingAudioId = null;
+            renderAll();
+          }
+        }, 3200);
+      }
+      renderAll();
+    }
+
+    function openModal(title, html) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalContent').innerHTML = html;
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.add('hidden');
+    }
+
+    /* ========= 渲染工作台 ========= */
+
+    function renderWebNav() {
+      const pendingHw = state.homeworks.filter(h => h.status === 'pending').length;
+      const lowHours = state.students.filter(s => s.remainHours <= 5).length;
+
+      const items = [
+        { id: 'dashboard', label: '经营总览', icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6' },
+        { id: 'schedule', label: '排课与课表', icon: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z' },
+        { id: 'attendance', label: '上课点名消课', icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z' },
+        { id: 'students', label: '学员与续费', badge: lowHours ? `${lowHours}预警` : '', icon: 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z' },
+        { id: 'homework', label: '口语作业点评', badge: pendingHw ? `${pendingHw}待评` : '', icon: 'M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z' },
+        { id: 'finance', label: '财务与课时费', icon: 'M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z' }
+      ];
+
+      document.getElementById('webNav').innerHTML = items.map(it => `
+        <button class="nav-item ${state.webTab === it.id ? 'active' : ''}" onclick="setWebTab('${it.id}')">
+          <span class="nav-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" style="flex-shrink:0;">
+              <path stroke-linecap="round" stroke-linejoin="round" d="${it.icon}" />
+            </svg>
+            <span>${it.label}</span>
+          </span>
+          ${it.badge ? `<span class="nav-badge">${it.badge}</span>` : ''}
+        </button>
+      `).join('');
+    }
+
+    function renderLeaveAlert() {
+      const bar = document.getElementById('leaveAlertBar');
+      const pending = state.leaveRequests.filter(r => r.status === 'pending');
+      if (!pending.length) { bar.classList.add('hidden'); return; }
+      const req = pending[0];
+      bar.classList.remove('hidden');
+      bar.innerHTML = `
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="badge" style="background:var(--warning); color:#fff;">小程序请假待审</span>
+          <span><strong>${esc(req.studentName)}</strong> 申请请假：${esc(req.className)}（${esc(req.reason)}）</span>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="approveLeave('${req.id}')">批准请假并同步</button>
+      `;
+    }
+
+    function renderWeb() {
+      renderWebNav();
+      renderLeaveAlert();
+
+      const titleEl = document.getElementById('pageTitle');
+      const subEl = document.getElementById('pageSub');
+      const actEl = document.getElementById('pageActions');
+      const contentEl = document.getElementById('webContent');
+
+      if (state.webTab === 'dashboard') {
+        titleEl.textContent = '经营总览';
+        subEl.textContent = '实时掌控校区排课、课消统计、续费预警与口语打卡进度';
+        actEl.innerHTML = `
+          <button class="btn btn-primary" onclick="setWebTab('attendance')">去上课点名</button>
+          <button class="btn btn-outline" onclick="openAddStudentModal()">+ 新学员</button>
+        `;
+
+        const totalRev = state.payments.reduce((s, p) => s + p.tuition + p.materialFee, 0);
+        const lowList = state.students.filter(s => s.remainHours <= 5);
+        const weekHours = state.weeklyConsumption.reduce((s, d) => s + d.hours, 0);
+        const maxBar = Math.max(...state.weeklyConsumption.map(d => d.hours), 1);
+        const pendingHw = state.homeworks.filter(h => h.status === 'pending').length;
+
+        contentEl.innerHTML = `
+          <div class="kpi-grid">
+            <div class="card">
+              <div class="kpi-label">在读学员总数</div>
+              <div class="kpi-value mono">${state.students.length} <span class="kpi-unit">人</span></div>
+              <div class="kpi-note" style="color:var(--success);">覆盖 ${state.classes.length} 个国际英语班</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">本周累计消课</div>
+              <div class="kpi-value mono">${weekHours} <span class="kpi-unit">课时</span></div>
+              <div class="kpi-note">待评口语作业 ${pendingHw} 份</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">本月实收（学费+教材）</div>
+              <div class="kpi-value mono brand-text">¥${totalRev.toLocaleString()}</div>
+              <div class="kpi-note">共 ${state.payments.length} 笔收款入账</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">续费预警（≤5课时）</div>
+              <div class="kpi-value mono" style="color:var(--warning);">${lowList.length} <span class="kpi-unit">人</span></div>
+              <div class="kpi-note">支持下方一键办理续费</div>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="card">
+              <div class="card-title-row">
+                <div>
+                  <h2 class="card-title">本周每日课消趋势</h2>
+                  <div style="font-size:12px; color:var(--fg-muted);">完成点名消课后柱状图自动更新</div>
+                </div>
+                <span class="badge badge-brand">实时统计</span>
+              </div>
+              <div class="bar-chart">
+                ${state.weeklyConsumption.map(d => {
+                  const pct = Math.max(14, Math.round((d.hours / maxBar) * 100));
+                  return `
+                    <div class="bar-col">
+                      <span class="mono" style="font-size:12px; color:var(--fg-muted);">${d.hours}</span>
+                      <div class="bar-fill" style="height:${pct}%"></div>
+                      <span style="font-size:12px; color:var(--fg-muted);">${d.day}</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title-row">
+                <h2 class="card-title">低课时续费提醒</h2>
+                <button class="brand-text" style="font-size:12px; font-weight:600;" onclick="setWebTab('students')">全部学员</button>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                ${lowList.length === 0
+                  ? `<div style="text-align:center; color:var(--fg-muted); padding:28px 0; font-size:12px;">暂无低课时预警学员</div>`
+                  : lowList.map(s => `
+                    <div style="padding:10px 12px; border-radius:9px; background:var(--bg); border:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                      <div style="min-width:0;">
+                        <div style="font-size:13px; font-weight:600;" class="truncate">${esc(s.name)} <span style="color:var(--fg-muted); font-weight:400;">(${esc(s.enName)})</span></div>
+                        <div style="font-size:12px; color:var(--fg-muted);">${esc(s.level)} · 仅剩 <strong class="mono" style="color:var(--warning);">${s.remainHours}</strong> 课时</div>
+                      </div>
+                      <button class="btn btn-soft btn-sm" onclick="openRechargeModal('${s.id}')">续费</button>
+                    </div>
+                  `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="card card-flush">
+            <div style="padding:14px 16px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+              <h2 class="card-title">班课进度与快速消课</h2>
+              <button class="brand-text" style="font-size:12px; font-weight:600;" onclick="openAddClassModal()">+ 新增排课</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>班级 / 教材</th>
+                    <th>授课老师</th>
+                    <th>时间 / 教室</th>
+                    <th>状态</th>
+                    <th style="text-align:right;">操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${state.classes.map(c => {
+                    const t = getTeacher(c.teacherId);
+                    const cnt = state.students.filter(s => s.classId === c.id).length;
+                    return `
+                      <tr>
+                        <td>
+                          <div style="font-weight:600;">${esc(c.name)}</div>
+                          <div style="color:var(--fg-muted);">${esc(c.textbook)} · ${cnt}人</div>
+                        </td>
+                        <td>${esc(t.name)}</td>
+                        <td class="mono" style="color:var(--fg-muted);">${esc(c.day)} ${esc(c.time)} · ${esc(c.room)}</td>
+                        <td>${c.todayChecked ? '<span class="badge badge-success">已消课</span>' : '<span class="badge badge-brand">待点名</span>'}</td>
+                        <td style="text-align:right;">
+                          <button class="btn btn-outline btn-sm" onclick="state.selectedClassId='${c.id}'; setWebTab('attendance');">进入点名</button>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else if (state.webTab === 'schedule') {
+        titleEl.textContent = '排课与周课表';
+        subEl.textContent = '按中教/外教筛选，新增排课后家长与老师小程序课表实时同步';
+        actEl.innerHTML = `
+          <select class="select" style="width:auto; padding:6px 10px; font-size:12px;" onchange="state.scheduleFilterTeacher=this.value; renderWeb();">
+            <option value="all" ${state.scheduleFilterTeacher === 'all' ? 'selected' : ''}>全部中/外教</option>
+            ${state.teachers.map(t => `<option value="${t.id}" ${state.scheduleFilterTeacher === t.id ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}
+          </select>
+          <button class="btn btn-primary" onclick="openAddClassModal()">+ 新增排课</button>
+        `;
+
+        const days = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+        const filtered = state.classes.filter(c => state.scheduleFilterTeacher === 'all' || c.teacherId === state.scheduleFilterTeacher);
+
+        contentEl.innerHTML = `
+          <div class="schedule-grid">
+            ${days.map(day => {
+              const list = filtered.filter(c => c.day === day);
+              return `
+                <div class="card" style="display:flex; flex-direction:column; gap:10px; min-height:155px;">
+                  <div style="display:flex; justify-content:space-between; padding-bottom:8px; border-bottom:1px solid var(--border-soft);">
+                    <strong style="font-size:13px;">${day}</strong>
+                    <span class="mono" style="font-size:12px; color:var(--fg-muted);">${list.length} 节</span>
+                  </div>
+                  ${list.length === 0
+                    ? `<div style="flex:1; display:flex; align-items:center; justify-content:center; color:var(--fg-subtle); font-size:12px;">暂无排课</div>`
+                    : list.map(c => `
+                      <div style="padding:10px; border-radius:9px; background:var(--bg); border:1px solid var(--border);">
+                        <div style="font-size:12px; font-weight:700;">${esc(c.name)}</div>
+                        <div class="mono brand-text" style="font-size:12px; margin-top:3px;">${esc(c.time)} · ${c.hoursPerClass}课时</div>
+                        <div style="font-size:12px; color:var(--fg-muted); margin-top:2px;">${esc(getTeacher(c.teacherId).name)} · ${esc(c.room)}</div>
+                        <div style="text-align:right; margin-top:6px;">
+                          <button class="brand-text" style="font-size:12px; font-weight:600;" onclick="state.selectedClassId='${c.id}'; setWebTab('attendance');">去点名 →</button>
+                        </div>
+                      </div>
+                    `).join('')}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else if (state.webTab === 'attendance') {
+        const cls = getClass(state.selectedClassId);
+        const teacher = getTeacher(cls.teacherId);
+        const list = state.students.filter(s => s.classId === cls.id);
+
+        titleEl.textContent = '上课点名与自动消课';
+        subEl.textContent = '提交点名后：自动扣减课时、累计老师课时费，并推送家长微信服务通知';
+        actEl.innerHTML = `
+          <select class="select" style="width:auto; padding:6px 10px; font-size:12px;" onchange="state.selectedClassId=this.value; renderWeb();">
+            ${state.classes.map(c => `<option value="${c.id}" ${c.id === cls.id ? 'selected' : ''}>${esc(c.name)} (${c.day})</option>`).join('')}
+          </select>
+        `;
+
+        contentEl.innerHTML = `
+          <div class="card" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+            <div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <h2 class="card-title">${esc(cls.name)}</h2>
+                <span class="badge badge-brand">${esc(cls.level)}</span>
+              </div>
+              <div style="font-size:12px; color:var(--fg-muted); margin-top:4px;">
+                ${esc(teacher.name)} · ${esc(cls.day)} ${esc(cls.time)} · 单次消课 <strong class="mono" style="color:var(--fg);">${cls.hoursPerClass}</strong> 课时
+              </div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-outline" onclick="markAllPresent('${cls.id}')">全部出勤</button>
+              <button class="btn btn-primary" onclick="submitAttendance('${cls.id}', '电脑工作台')">确认点名并推送家长</button>
+            </div>
+          </div>
+
+          <div class="card card-flush">
+            ${list.length === 0
+              ? `<div style="padding:36px; text-align:center; color:var(--fg-muted); font-size:12px;">该班级暂无学员，可前往「学员与续费」添加。</div>`
+              : list.map(s => {
+                const st = state.attendanceDraft[s.id] || 'present';
+                return `
+                  <div class="att-row">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                      <div class="avatar-circle">${esc(s.enName.slice(0, 2))}</div>
+                      <div>
+                        <div style="font-weight:600;">${esc(s.name)} <span style="font-size:12px; color:var(--fg-muted); font-weight:400;">${esc(s.enName)}</span></div>
+                        <div style="font-size:12px; color:var(--fg-muted);">剩余 <strong class="mono" style="color:${s.remainHours <= 5 ? 'var(--warning)' : 'var(--fg)'};">${s.remainHours}</strong> 课时 · ${esc(s.parentPhone)}</div>
+                      </div>
+                    </div>
+                    <div class="seg-control">
+                      <button class="seg-btn ${st === 'present' ? 'active' : ''}" onclick="setDraftStatus('${s.id}', 'present')">出勤 (-${cls.hoursPerClass})</button>
+                      <button class="seg-btn" style="${st === 'leave' ? 'background:var(--warning);color:#fff;' : ''}" onclick="setDraftStatus('${s.id}', 'leave')">请假 (不扣)</button>
+                      <button class="seg-btn" style="${st === 'absent' ? 'background:var(--error);color:#fff;' : ''}" onclick="setDraftStatus('${s.id}', 'absent')">旷课 (-${cls.hoursPerClass})</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+          </div>
+        `;
+      } else if (state.webTab === 'students') {
+        titleEl.textContent = '学员档案与续费管理';
+        subEl.textContent = '管理学员英文名、分级教材与课时余额，支持线下收款一键充值同步';
+        actEl.innerHTML = `
+          <input class="input" style="width:165px; padding:6px 10px; font-size:12px;" type="text" value="${esc(state.studentSearch)}"
+            oninput="state.studentSearch=this.value; renderWeb();" placeholder="搜中文/英文名..." />
+          <button class="btn btn-primary" onclick="openAddStudentModal()">+ 录入新学员</button>
+        `;
+
+        const q = state.studentSearch.trim().toLowerCase();
+        const filtered = state.students.filter(s => !q || s.name.toLowerCase().includes(q) || s.enName.toLowerCase().includes(q) || s.level.toLowerCase().includes(q));
+
+        contentEl.innerHTML = `
+          <div class="card card-flush">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>学员（中/英文名）</th>
+                    <th>分级与教材</th>
+                    <th>剩余 / 总课时</th>
+                    <th>家长电话</th>
+                    <th style="text-align:right;">操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${filtered.map(s => `
+                    <tr>
+                      <td><strong>${esc(s.name)}</strong> <span style="color:var(--fg-muted);">${esc(s.enName)}</span></td>
+                      <td><span class="badge badge-brand" style="margin-right:6px;">${esc(s.level)}</span><span style="color:var(--fg-muted);">${esc(s.textbook)}</span></td>
+                      <td class="mono">
+                        <strong style="color:${s.remainHours <= 5 ? 'var(--warning)' : 'var(--fg)'};">${s.remainHours}</strong>
+                        <span style="color:var(--fg-muted);"> / ${s.totalHours}</span>
+                        ${s.remainHours <= 5 ? '<span class="badge badge-warning" style="margin-left:6px;">需续费</span>' : ''}
+                      </td>
+                      <td class="mono" style="color:var(--fg-muted);">${esc(s.parentPhone)}</td>
+                      <td style="text-align:right;"><button class="btn btn-primary btn-sm" onclick="openRechargeModal('${s.id}')">续费充值</button></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else if (state.webTab === 'homework') {
+        titleEl.textContent = '英语口语跟读与作业点评';
+        subEl.textContent = '收听家长小程序提交的跟读语音，打星级点评后实时推送至家长微信';
+        actEl.innerHTML = `<span style="font-size:12px; color:var(--fg-muted);">共 ${state.homeworks.length} 份作业</span>`;
+
+        contentEl.innerHTML = state.homeworks.map(hw => {
+          const playing = state.playingAudioId === hw.id;
+          return `
+            <div class="card" style="display:flex; flex-direction:column; gap:12px;">
+              <div style="display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:10px;">
+                <div>
+                  <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <strong style="font-size:14px;">${esc(hw.studentName)}</strong>
+                    <span class="badge badge-brand">${esc(hw.className)}</span>
+                  </div>
+                  <div style="font-size:12px; color:var(--fg-muted); margin-top:3px;">${esc(hw.taskTitle)} · ${esc(hw.submittedAt)}</div>
+                </div>
+                ${hw.status === 'pending'
+                  ? `<button class="btn btn-primary btn-sm" onclick="openGradeModal('${hw.id}', '电脑工作台')">打分点评</button>`
+                  : `<span style="font-size:12px; font-weight:700; color:var(--warning);">${'★'.repeat(hw.stars)}${'☆'.repeat(5 - hw.stars)} 已点评</span>`}
+              </div>
+
+              <div>
+                <button class="audio-btn ${playing ? 'playing' : ''}" onclick="toggleAudioPlay('${hw.id}')">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                    ${playing ? '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>' : '<path d="M8 5v14l11-7z"/>'}
+                  </svg>
+                  <span class="wave-bars">
+                    <span class="wave-bar" style="height:7px;"></span>
+                    <span class="wave-bar" style="height:14px;"></span>
+                    <span class="wave-bar" style="height:10px;"></span>
+                    <span class="wave-bar" style="height:14px;"></span>
+                    <span class="wave-bar" style="height:7px;"></span>
+                  </span>
+                  <span class="mono">${playing ? '正在播放跟读音频...' : hw.audioDuration}</span>
+                </button>
+              </div>
+
+              ${hw.comment ? `
+                <div style="padding:10px 12px; border-radius:8px; background:var(--bg); border:1px solid var(--border-soft); font-size:12px;">
+                  <strong class="brand-text">老师评语：</strong>${esc(hw.comment)}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+      } else if (state.webTab === 'finance') {
+        titleEl.textContent = '财务流水与中/外教课时费核算';
+        subEl.textContent = '学费与教材费分开记账，老师本月应发课时费随点名消课自动累计';
+        actEl.innerHTML = `<button class="btn btn-primary" onclick="setWebTab('students')">+ 去记一笔续费</button>`;
+
+        const totalTuition = state.payments.reduce((s, p) => s + p.tuition, 0);
+        const totalMat = state.payments.reduce((s, p) => s + p.materialFee, 0);
+        const totalPay = state.teachers.reduce((s, t) => s + t.completedLessons * t.ratePerHour, 0);
+
+        contentEl.innerHTML = `
+          <div class="three-col">
+            <div class="card">
+              <div class="kpi-label">本月实收学费</div>
+              <div class="kpi-value mono brand-text">¥${totalTuition.toLocaleString()}</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">教材/教辅费汇总</div>
+              <div class="kpi-value mono">¥${totalMat.toLocaleString()}</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">师资应发课时费</div>
+              <div class="kpi-value mono">¥${totalPay.toLocaleString()}</div>
+            </div>
+          </div>
+
+          <div class="card card-flush">
+            <div style="padding:14px 16px; border-bottom:1px solid var(--border);"><h2 class="card-title">中教 / 外教课时费自动核算</h2></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>授课老师</th><th>类别</th><th>课时单价</th><th>实消节数</th><th style="text-align:right;">应发课时费</th></tr>
+                </thead>
+                <tbody>
+                  ${state.teachers.map(t => `
+                    <tr>
+                      <td><strong>${esc(t.name)}</strong></td>
+                      <td><span class="badge badge-brand">${esc(t.type)}</span></td>
+                      <td class="mono" style="color:var(--fg-muted);">¥${t.ratePerHour}/节</td>
+                      <td class="mono">${t.completedLessons} 节</td>
+                      <td class="mono" style="text-align:right; font-weight:700;">¥${(t.completedLessons * t.ratePerHour).toLocaleString()}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card card-flush">
+            <div style="padding:14px 16px; border-bottom:1px solid var(--border);"><h2 class="card-title">收款入账流水</h2></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>学员</th><th>收费项目</th><th>学费 + 教材</th><th>渠道</th><th style="text-align:right;">时间</th></tr>
+                </thead>
+                <tbody>
+                  ${state.payments.map(p => `
+                    <tr>
+                      <td><strong>${esc(p.studentName)}</strong></td>
+                      <td style="color:var(--fg-muted);">${esc(p.item)}</td>
+                      <td class="mono">¥${p.tuition} + ¥${p.materialFee}</td>
+                      <td style="color:var(--fg-muted);">${esc(p.method)}</td>
+                      <td class="mono" style="text-align:right; color:var(--fg-muted);">${esc(p.date)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    /* ========= 渲染微信小程序模拟器 ========= */
+
+    function renderMini() {
+      document.getElementById('role-parent').className = 'seg-btn ' + (state.miniRole === 'parent' ? 'active' : '');
+      document.getElementById('role-teacher').className = 'seg-btn ' + (state.miniRole === 'teacher' ? 'active' : '');
+
+      const body = document.getElementById('miniBody');
+      const tabBar = document.getElementById('miniTabBar');
+
+      if (state.miniRole === 'parent') {
+        const leo = state.students.find(s => s.id === 's_1') || state.students[0];
+        const leoCls = getClass(leo.classId);
+        const leoTeacher = getTeacher(leoCls.teacherId);
+        const leoRecords = state.records.filter(r => r.studentId === leo.id);
+        const leoHws = state.homeworks.filter(h => h.studentId === leo.id);
+
+        const tabs = [
+          { id: 'home', label: '首页', icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6' },
+          { id: 'schedule', label: '课表', icon: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z' },
+          { id: 'homework', label: '口语打卡', icon: 'M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z' },
+          { id: 'records', label: '课消账单', icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2' }
+        ];
+
+        tabBar.innerHTML = tabs.map(t => `
+          <button class="mini-tab-btn ${state.miniTab === t.id ? 'active' : ''}" onclick="setMiniTab('${t.id}')">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <path stroke-linecap="round" stroke-linejoin="round" d="${t.icon}" />
+            </svg>
+            <span>${t.label}</span>
+          </button>
+        `).join('');
+
+        if (state.miniTab === 'home') {
+          const pct = Math.min(100, Math.round((leo.remainHours / Math.max(leo.totalHours, 1)) * 100));
+          body.innerHTML = `
+            <div class="mini-hero">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                <div>
+                  <div style="font-size:15px; font-weight:700;">${esc(leo.name)} · ${esc(leo.enName)}</div>
+                  <div style="font-size:12px; opacity:0.86; margin-top:2px;">${esc(leo.level)} · ${esc(leo.textbook)}</div>
+                </div>
+                <span style="padding:2px 9px; border-radius:999px; background:rgba(255,255,255,0.2); font-size:12px;">在读</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:14px;">
+                <div>
+                  <div style="font-size:12px; opacity:0.84;">当前可用剩余课时</div>
+                  <div class="mono" style="font-size:30px; font-weight:800; line-height:1.15; margin-top:2px;">${leo.remainHours} <span style="font-size:12px; font-weight:500;">节</span></div>
+                </div>
+                <div class="mono" style="font-size:12px; opacity:0.86;">总课时 ${leo.totalHours} 节</div>
+              </div>
+              <div class="mini-progress-track"><div class="mini-progress-fill" style="width:${pct}%"></div></div>
+            </div>
+
+            <div class="form-grid-2">
+              <button class="mini-card" style="text-align:left;" onclick="submitParentLeave()">
+                <div style="font-size:13px; font-weight:700;">一键请假</div>
+                <div style="font-size:12px; color:var(--fg-muted); margin-top:2px;">直达教务工作台</div>
+              </button>
+              <button class="mini-card" style="text-align:left;" onclick="setMiniTab('homework')">
+                <div class="brand-text" style="font-size:13px; font-weight:700;">交口语跟读</div>
+                <div style="font-size:12px; color:var(--fg-muted); margin-top:2px;">录音领老师点评</div>
+              </button>
+            </div>
+
+            <div class="mini-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <strong style="font-size:13px;">下节上课提醒</strong>
+                <span class="mono brand-text" style="font-size:12px; font-weight:600;">${esc(leoCls.day)} ${esc(leoCls.time)}</span>
+              </div>
+              <div style="font-size:13px; font-weight:600;">${esc(leoCls.name)}</div>
+              <div style="font-size:12px; color:var(--fg-muted); margin-top:2px;">${esc(leoTeacher.name)} · ${esc(leoCls.room)}</div>
+            </div>
+
+            <div class="mini-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <strong style="font-size:13px;">最新课消与动态</strong>
+                <button class="brand-text" style="font-size:12px; font-weight:600;" onclick="setMiniTab('records')">全部</button>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                ${leoRecords.slice(0, 2).map(r => `
+                  <div style="padding:9px 10px; border-radius:8px; background:var(--bg); font-size:12px;">
+                    <div style="display:flex; justify-content:space-between;">
+                      <strong>${esc(r.className)}</strong>
+                      <strong class="mono" style="color:${r.delta >= 0 ? 'var(--success)' : 'var(--brand)'};">${r.delta >= 0 ? '+' + r.delta : r.delta} 课时</strong>
+                    </div>
+                    <div style="color:var(--fg-muted); margin-top:3px;">${esc(r.note)}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        } else if (state.miniTab === 'schedule') {
+          body.innerHTML = `
+            <div style="font-size:13px; font-weight:700;">本周校区课表（实时同步工作台）</div>
+            ${state.classes.map(c => `
+              <div class="mini-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                  <strong style="font-size:13px;">${esc(c.name)}</strong>
+                  <span class="badge badge-brand">${esc(c.day)}</span>
+                </div>
+                <div class="mono brand-text" style="font-size:12px; margin-top:4px; font-weight:600;">${esc(c.time)} · ${esc(c.room)}</div>
+                <div style="font-size:12px; color:var(--fg-muted); margin-top:2px;">${esc(getTeacher(c.teacherId).name)} · ${esc(c.textbook)}</div>
+              </div>
+            `).join('')}
+          `;
+        } else if (state.miniTab === 'homework') {
+          body.innerHTML = `
+            <div class="mini-card">
+              <div style="font-size:13px; font-weight:700;">今日口语跟读打卡</div>
+              <div style="font-size:12px; color:var(--fg-muted); margin:5px 0 10px;">《Weekend Sports》第 12 页原版朗读，提交后老师将在工作台打星级点评。</div>
+              <button class="btn btn-primary btn-block" onclick="submitParentVoiceHomework()">模拟录制 19 秒跟读并提交</button>
+            </div>
+            <div style="font-size:13px; font-weight:700;">我的提交与老师评语</div>
+            ${leoHws.map(hw => `
+              <div class="mini-card">
+                <div style="font-size:13px; font-weight:600;">${esc(hw.taskTitle)}</div>
+                <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--fg-muted); margin-top:5px;">
+                  <span class="mono">语音 ${hw.audioDuration} · ${hw.submittedAt}</span>
+                  ${hw.status === 'graded'
+                    ? `<strong style="color:var(--warning);">${'★'.repeat(hw.stars)}</strong>`
+                    : `<span class="brand-text" style="font-weight:600;">待批改</span>`}
+                </div>
+                ${hw.comment ? `<div style="margin-top:8px; padding:8px 10px; border-radius:8px; background:var(--bg); font-size:12px;">老师评语：${esc(hw.comment)}</div>` : ''}
+              </div>
+            `).join('')}
+          `;
+        } else {
+          body.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="font-size:13px;">课时变动明细</strong>
+              <span class="mono brand-text" style="font-size:12px; font-weight:700;">余 ${leo.remainHours} 节</span>
+            </div>
+            ${leoRecords.map(r => `
+              <div class="mini-card">
+                <div style="display:flex; justify-content:space-between; font-size:13px;">
+                  <strong>${esc(r.className)}</strong>
+                  <strong class="mono" style="color:${r.delta >= 0 ? 'var(--success)' : 'var(--brand)'};">${r.delta >= 0 ? '+' + r.delta : r.delta} 课时</strong>
+                </div>
+                <div style="font-size:12px; color:var(--fg-muted); margin-top:4px;">${esc(r.note)}</div>
+                <div class="mono" style="display:flex; justify-content:space-between; font-size:12px; color:var(--fg-subtle); margin-top:6px;">
+                  <span>${esc(r.time)}</span>
+                  <span>结余 ${r.remainAfter} 节</span>
+                </div>
+              </div>
+            `).join('')}
+          `;
+        }
+      } else {
+        // 老师端小程序
+        const lily = getTeacher('t_lily');
+        const myClasses = state.classes.filter(c => c.teacherId === 't_lily');
+        const pendingHws = state.homeworks.filter(h => h.status === 'pending');
+
+        const tabs = [
+          { id: 'home', label: '今日授课', icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z' },
+          { id: 'homework', label: '批改口语', icon: 'M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z' },
+          { id: 'schedule', label: '我的排课', icon: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z' },
+          { id: 'records', label: '课时统计', icon: 'M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8V7m0 10v1' }
+        ];
+
+        tabBar.innerHTML = tabs.map(t => `
+          <button class="mini-tab-btn ${state.miniTab === t.id ? 'active' : ''}" onclick="setMiniTab('${t.id}')">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <path stroke-linecap="round" stroke-linejoin="round" d="${t.icon}" />
+            </svg>
+            <span>${t.label}</span>
+          </button>
+        `).join('');
+
+        if (state.miniTab === 'home') {
+          body.innerHTML = `
+            <div class="mini-hero" style="display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <div style="font-size:15px; font-weight:700;">你好，${esc(lily.name)}</div>
+                <div style="font-size:12px; opacity:0.86; margin-top:3px;">本月已授 ${lily.completedLessons} 课时 · 待评作业 ${pendingHws.length} 份</div>
+              </div>
+              <span style="padding:2px 9px; border-radius:999px; background:rgba(255,255,255,0.2); font-size:12px;">教师端</span>
+            </div>
+            <div style="font-size:13px; font-weight:700;">手机快捷点名消课</div>
+            ${myClasses.map(c => `
+              <div class="mini-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                  <strong style="font-size:13px;">${esc(c.name)}</strong>
+                  <span class="mono brand-text" style="font-size:12px; font-weight:600;">${esc(c.day)} ${esc(c.time)}</span>
+                </div>
+                <div style="font-size:12px; color:var(--fg-muted); margin:4px 0 10px;">${esc(c.room)} · 单次消课 ${c.hoursPerClass} 课时</div>
+                <button class="btn btn-primary btn-block" onclick="submitAttendance('${c.id}', '老师端小程序')">
+                  ${c.todayChecked ? '再次提交点名消课' : '手机一键全员点名消课'}
+                </button>
+              </div>
+            `).join('')}
+          `;
+        } else if (state.miniTab === 'homework') {
+          body.innerHTML = `
+            <div style="font-size:13px; font-weight:700;">英语跟读作业列表（待评 ${pendingHws.length}）</div>
+            ${state.homeworks.map(hw => `
+              <div class="mini-card">
+                <div style="display:flex; justify-content:space-between; font-size:13px;">
+                  <strong>${esc(hw.studentName)}</strong>
+                  <span class="mono" style="font-size:12px; color:var(--fg-muted);">${hw.audioDuration}</span>
+                </div>
+                <div style="font-size:12px; color:var(--fg-muted); margin:4px 0 8px;">${esc(hw.taskTitle)}</div>
+                ${hw.status === 'pending'
+                  ? `<button class="btn btn-primary btn-block" onclick="openGradeModal('${hw.id}', '老师端小程序')">手机快捷打分点评</button>`
+                  : `<div style="font-size:12px; color:var(--warning); font-weight:600;">${'★'.repeat(hw.stars)} 已评：${esc(hw.comment)}</div>`}
+              </div>
+            `).join('')}
+          `;
+        } else if (state.miniTab === 'schedule') {
+          body.innerHTML = myClasses.map(c => `
+            <div class="mini-card">
+              <strong style="font-size:13px;">${esc(c.name)}</strong>
+              <div class="mono brand-text" style="font-size:12px; margin-top:4px;">${esc(c.day)} ${esc(c.time)} · ${esc(c.room)}</div>
+              <div style="font-size:12px; color:var(--fg-muted); margin-top:2px;">教材：${esc(c.textbook)}</div>
+            </div>
+          `).join('');
+        } else {
+          body.innerHTML = `
+            <div class="mini-card">
+              <div style="font-size:12px; color:var(--fg-muted);">本月已消授课课时（与财务实时同步）</div>
+              <div class="mono brand-text" style="font-size:28px; font-weight:800; margin:6px 0;">${lily.completedLessons} 节</div>
+              <div style="font-size:13px;">预计应发课时费：<strong class="mono">¥${(lily.completedLessons * lily.ratePerHour).toLocaleString()}</strong></div>
+              <div style="font-size:12px; color:var(--fg-muted); margin-top:4px;">核算单价：¥${lily.ratePerHour}/节</div>
+            </div>
+          `;
+        }
+      }
+    }
+
+    function renderBrand() {
+      const theme = THEMES[state.brand.theme] || THEMES.blue;
+      const root = document.body;
+      root.style.setProperty('--brand', theme.main);
+      root.style.setProperty('--brand-dark', theme.dark);
+      root.style.setProperty('--brand-soft', theme.soft);
+
+      const name = state.brand.name || '艾米国际少儿英语';
+      document.title = `${name} · 教务工作台与小程序演示`;
+
+      const input = document.getElementById('orgNameInput');
+      if (document.activeElement !== input) input.value = name;
+      document.getElementById('webOrgTitle').textContent = name;
+      document.getElementById('miniOrgTitle').textContent = name;
+      document.getElementById('mobileOrgLabel').textContent = name;
+      document.getElementById('webLogo').textContent = name.slice(0, 2);
+
+      document.querySelectorAll('.color-dot').forEach(dot => {
+        dot.classList.toggle('active', dot.dataset.color === state.brand.theme);
+      });
+    }
+
+    function renderLayout() {
+      const topbar = document.getElementById('demoTopbar');
+      const restoreBtn = document.getElementById('cleanRestoreBtn');
+      topbar.classList.toggle('hidden', state.cleanMode);
+      restoreBtn.classList.toggle('hidden', !state.cleanMode || getUrlParams().clean);
+
+      const web = document.getElementById('webPanel');
+      const mini = document.getElementById('miniPanel');
+      const isMobile = window.innerWidth <= 960;
+
+      ['split', 'web', 'mini'].forEach(m => {
+        const b = document.getElementById('mode-' + m);
+        if (b) b.className = 'seg-btn ' + (state.viewMode === m ? 'active' : '');
+      });
+      document.getElementById('m-mode-mini').className = 'seg-btn ' + (state.mobileView === 'mini' ? 'active' : '');
+      document.getElementById('m-mode-web').className = 'seg-btn ' + (state.mobileView === 'web' ? 'active' : '');
+
+      if (isMobile) {
+        web.classList.toggle('hidden', state.mobileView !== 'web');
+        mini.classList.toggle('hidden', state.mobileView !== 'mini');
+      } else {
+        web.classList.toggle('hidden', state.viewMode === 'mini');
+        mini.classList.toggle('hidden', state.viewMode === 'web');
+        mini.style.margin = state.viewMode === 'mini' ? '0 auto' : '';
+      }
+    }
+
+    function renderAll() {
+      renderBrand();
+      renderLayout();
+      renderWeb();
+      renderMini();
+    }
+
+    document.getElementById('orgNameInput').addEventListener('input', (e) => {
+      state.brand.name = e.target.value.trim() || '艾米国际少儿英语';
+      saveState();
+      renderBrand();
+    });
+
+    window.addEventListener('resize', renderLayout);
+    renderAll();
+  </script>
+</body>
+</html>
