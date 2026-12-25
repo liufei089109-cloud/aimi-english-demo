@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>小饭桌兼托管辅导 · 接娃签到 / 食谱 / 作业双端演示</title>
+  <style>
+    .app-shell {
+      --bg: #f6f5f2;
+      --card: #ffffff;
+      --sidebar: #fafaf8;
+      --content: #f0eee8;
+      --border: #e5e2db;
+      --border-soft: #efede7;
+      --fg: #1c1917;
+      --fg-muted: #78716c;
+      --fg-subtle: #a8a29e;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --brand: #d97706;
+      --brand-dark: #b45309;
+      --brand-soft: rgba(217, 119, 6, 0.12);
+      --radius: 12px;
+      --shadow-sm: 0 1px 2px rgba(28, 25, 23, 0.05);
+      --shadow-md: 0 10px 28px -10px rgba(28, 25, 23, 0.16);
+      --shadow-phone: 0 22px 48px -14px rgba(28, 25, 23, 0.26);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+      font-size: 14px; line-height: 1.5;
+    }
+    button, input, select, textarea { font-family: inherit; font-size: inherit; }
+    button { cursor: pointer; border: none; background: transparent; color: inherit; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .brand-bg { background: var(--brand); color: #fff; }
+    .brand-text { color: var(--brand); }
+    .brand-soft { background: var(--brand-soft); color: var(--brand); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 7px 13px; border-radius: 8px; font-size: 12px; font-weight: 600; white-space: nowrap; transition: all 0.15s;
+    }
+    .btn-primary { background: var(--brand); color: #fff; }
+    .btn-primary:hover { background: var(--brand-dark); }
+    .btn-outline { background: var(--card); border: 1px solid var(--border); color: var(--fg); }
+    .btn-outline:hover { background: var(--content); }
+    .btn-soft { background: var(--brand-soft); color: var(--brand); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-sm { padding: 5px 10px; border-radius: 6px; font-size: 12px; }
+    .btn-block { width: 100%; padding: 9px 14px; }
+
+    .input, .select, .textarea {
+      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--card); color: var(--fg); font-size: 13px; outline: none;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+
+    .badge {
+      display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; white-space: nowrap;
+    }
+    .badge-brand { background: var(--brand-soft); color: var(--brand); }
+    .badge-success { background: var(--success-bg); color: var(--success); }
+    .badge-warning { background: var(--warning-bg); color: var(--warning); }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: var(--card); border-bottom: 1px solid var(--border); padding: 10px 16px;
+    }
+    .topbar-inner {
+      max-width: 1520px; margin: 0 auto; display: flex; flex-wrap: wrap;
+      align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .topbar-left, .topbar-right { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .org-input { width: 170px; padding: 5px 10px; font-size: 12px; font-weight: 600; }
+    .color-dots { display: flex; gap: 6px; align-items: center; }
+    .color-dot { width: 18px; height: 18px; border-radius: 999px; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--border); }
+    .color-dot.active { box-shadow: 0 0 0 2px var(--fg); }
+
+    .seg-control {
+      display: inline-flex; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 2px; gap: 2px;
+    }
+    .seg-btn { padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; color: var(--fg-muted); white-space: nowrap; }
+    .seg-btn.active { background: var(--brand); color: #fff; }
+
+    .sync-bar { background: var(--content); border-bottom: 1px solid var(--border); padding: 7px 16px; font-size: 12px; color: var(--fg-muted); }
+    .sync-bar-inner { max-width: 1520px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+    .mobile-switcher {
+      display: none; position: sticky; top: 0; z-index: 25;
+      background: var(--card); border-bottom: 1px solid var(--border);
+      padding: 10px 12px; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .main-wrap {
+      max-width: 1520px; margin: 0 auto; padding: 18px 16px 32px;
+      display: flex; gap: 20px; align-items: flex-start;
+    }
+
+    .web-shell {
+      flex: 1; min-width: 0; background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; box-shadow: var(--shadow-sm); display: flex; overflow: hidden; min-height: 690px;
+    }
+    .web-sidebar {
+      width: 210px; flex-shrink: 0; background: var(--sidebar); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column;
+    }
+    .brand-box { padding: 15px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 38px; height: 38px; border-radius: 10px; background: var(--brand); color: #fff;
+      font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .web-nav { padding: 10px 8px; display: flex; flex-direction: column; gap: 4px; }
+    .nav-item {
+      display: flex; align-items: center; justify-content: space-between; padding: 9px 11px;
+      border-radius: 8px; font-size: 13px; font-weight: 500; color: var(--fg-muted); text-align: left; white-space: nowrap;
+    }
+    .nav-item.active { background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+    .sidebar-footer { margin-top: auto; padding: 12px 14px; border-top: 1px solid var(--border); font-size: 12px; color: var(--fg-muted); }
+
+    .web-main { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--bg); }
+    .page-header {
+      background: var(--card); border-bottom: 1px solid var(--border); padding: 14px 20px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .page-title { margin: 0; font-size: 16px; font-weight: 700; }
+    .page-sub { margin: 2px 0 0; font-size: 12px; color: var(--fg-muted); }
+    .page-body { padding: 16px 20px 24px; display: flex; flex-direction: column; gap: 14px; }
+
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px; box-shadow: var(--shadow-sm); }
+    .card-flush { padding: 0; overflow: hidden; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .kpi-label { font-size: 12px; color: var(--fg-muted); }
+    .kpi-val { font-size: 22px; font-weight: 800; margin-top: 4px; }
+
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; }
+    th { padding: 10px 12px; background: var(--sidebar); color: var(--fg-muted); border-bottom: 1px solid var(--border); font-weight: 600; white-space: nowrap; }
+    td { padding: 11px 12px; border-bottom: 1px solid var(--border-soft); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+
+    .hw-check {
+      display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px;
+      border-radius: 6px; border: 1px solid var(--border); background: var(--bg); font-size: 12px; font-weight: 600;
+    }
+    .hw-check.done { background: var(--success-bg); border-color: #a7f3d0; color: var(--success); }
+
+    .photo-card {
+      border-radius: 10px; border: 1px dashed var(--brand); background: var(--brand-soft);
+      padding: 12px; display: flex; align-items: center; gap: 10px; font-size: 12px;
+    }
+
+    .mini-col { width: 368px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; position: sticky; top: 72px; }
+    .phone-frame {
+      width: 356px; max-width: 100%; height: 672px; border-radius: 36px; border: 8px solid #1c1917;
+      background: var(--bg); overflow: hidden; display: flex; flex-direction: column; position: relative; box-shadow: var(--shadow-phone);
+    }
+    .mini-header { background: var(--brand); color: #fff; padding: 12px 16px 10px; flex-shrink: 0; }
+    .mini-status { display: flex; justify-content: space-between; font-size: 12px; opacity: 0.9; margin-bottom: 7px; }
+    .mini-nav-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .wx-capsule { display: inline-flex; align-items: center; gap: 7px; padding: 3px 9px; border-radius: 999px; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.28); font-size: 12px; }
+    .mini-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .mini-hero { background: var(--brand); color: #fff; border-radius: 14px; padding: 14px; }
+    .mini-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .mini-tabbar { background: var(--card); border-top: 1px solid var(--border); padding: 7px 6px; display: grid; grid-template-columns: repeat(4, 1fr); flex-shrink: 0; }
+    .mini-tab-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px; color: var(--fg-muted); padding: 2px 0; }
+    .mini-tab-btn.active { color: var(--brand); font-weight: 700; }
+
+    .wx-push {
+      position: absolute; left: 10px; right: 10px; top: 74px; z-index: 20;
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; box-shadow: var(--shadow-md); display: flex; gap: 9px; align-items: flex-start;
+    }
+    .toast {
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); z-index: 60;
+      background: #1c1917; color: #fff; padding: 10px 18px; border-radius: 10px; font-size: 12px; font-weight: 500; box-shadow: var(--shadow-md);
+    }
+
+    @media (max-width: 1120px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 960px) {
+      .desktop-only { display: none !important; }
+      .mobile-switcher { display: flex; }
+      .main-wrap { padding: 12px 10px 28px; flex-direction: column; align-items: center; }
+      .web-shell { flex-direction: column; width: 100%; min-height: auto; }
+      .web-sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
+      .web-nav { flex-direction: row; overflow-x: auto; padding: 8px; }
+      .sidebar-footer { display: none; }
+      .mini-col { position: static; width: 100%; }
+      .phone-frame { width: 100%; max-width: 420px; height: 640px; border-width: 6px; border-radius: 26px; }
+    }
+  </style>
+</head>
+<body class="app-shell">
+
+  <header id="demoTopbar" class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <span class="badge badge-brand">小饭桌/托管演示</span>
+        <input id="orgNameInput" class="input org-input" type="text" maxlength="18" value="向阳花小饭桌托管中心" placeholder="输入托管名称换皮" />
+        <div class="color-dots">
+          <button class="color-dot active" data-color="amber" onclick="setTheme('amber')" style="background:#d97706" aria-label="暖心琥珀"></button>
+          <button class="color-dot" data-color="green" onclick="setTheme('green')" style="background:#059669" aria-label="安心青绿"></button>
+          <button class="color-dot" data-color="blue" onclick="setTheme('blue')" style="background:#2563eb" aria-label="学堂蓝"></button>
+          <button class="color-dot" data-color="rose" onclick="setTheme('rose')" style="background:#e11d48" aria-label="温馨粉"></button>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="seg-control desktop-only">
+          <button id="mode-split" class="seg-btn active" onclick="setViewMode('split')">双端联动</button>
+          <button id="mode-web" class="seg-btn" onclick="setViewMode('web')">仅工作台</button>
+          <button id="mode-mini" class="seg-btn" onclick="setViewMode('mini')">仅小程序</button>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="toggleClean()">纯净视图</button>
+        <button class="btn btn-outline btn-sm" onclick="resetDemo()">重置演示</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="mobileSwitcher" class="mobile-switcher">
+    <div id="mobileOrgLabel" class="truncate" style="font-weight:700; font-size:14px;">向阳花小饭桌托管中心</div>
+    <div class="seg-control">
+      <button id="m-mode-mini" class="seg-btn active" onclick="setMobileView('mini')">微信小程序</button>
+      <button id="m-mode-web" class="seg-btn" onclick="setMobileView('web')">托管工作台</button>
+    </div>
+  </div>
+
+  <div class="sync-bar">
+    <div class="sync-bar-inner">
+      <span id="syncText">双端实时同步：老师点「接娃拍照签到」家长微信立刻收到通知；改食谱、勾作业、请假退餐实时互通！</span>
+      <button id="cleanRestoreBtn" class="btn btn-soft btn-sm hidden" onclick="toggleClean()">显示换皮栏</button>
+    </div>
+  </div>
+
+  <main class="main-wrap">
+    <section id="webPanel" class="web-shell">
+      <aside class="web-sidebar">
+        <div class="brand-box">
+          <div id="webLogo" class="brand-logo">向阳</div>
+          <div style="min-width:0;">
+            <div id="webOrgTitle" class="truncate" style="font-weight:700; font-size:14px;">向阳花小饭桌托管中心</div>
+            <div style="font-size:12px; color:var(--fg-muted);">安心托管工作台</div>
+          </div>
+        </div>
+        <nav id="webNav" class="web-nav"></nav>
+        <div class="sidebar-footer">
+          <div><strong>托管专属闭环</strong></div>
+          <div style="margin-top:2px;">接送留痕 · 食谱公示 · 退餐算账</div>
+        </div>
+      </aside>
+      <div class="web-main">
+        <div class="page-header">
+          <div>
+            <h1 id="pageTitle" class="page-title">今日接送与托管总览</h1>
+            <p id="pageSub" class="page-sub">解决家长接娃焦虑，让每一餐和每一科作业都看得见</p>
+          </div>
+          <div id="pageActions" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+        </div>
+        <div id="webContent" class="page-body"></div>
+      </div>
+    </section>
+
+    <aside id="miniPanel" class="mini-col">
+      <div style="width:100%; max-width:356px; background:var(--card); border:1px solid var(--border); border-radius:10px; padding:6px 10px; display:flex; align-items:center; justify-content:space-between;">
+        <span style="font-size:12px; color:var(--fg-muted); font-weight:600;">小程序角色</span>
+        <div class="seg-control">
+          <button id="role-parent" class="seg-btn active" onclick="setMiniRole('parent')">家长端(陈思彤)</button>
+          <button id="role-teacher" class="seg-btn" onclick="setMiniRole('teacher')">老师端(张老师)</button>
+        </div>
+      </div>
+      <div class="phone-frame">
+        <div class="mini-header">
+          <div class="mini-status"><span class="mono" style="font-weight:600;">16:45</span><span class="mono">5G · 92%</span></div>
+          <div class="mini-nav-row">
+            <div id="miniOrgTitle" class="truncate" style="font-weight:700; font-size:15px;">向阳花小饭桌托管中心</div>
+            <div class="wx-capsule"><span>•••</span><span style="opacity:0.4;">|</span><span>◎</span></div>
+          </div>
+        </div>
+        <div id="wxPushToast" class="wx-push hidden">
+          <div class="brand-logo" style="width:26px; height:26px; border-radius:7px; font-size:12px;">微</div>
+          <div style="flex:1; min-width:0;">
+            <div style="font-size:12px; font-weight:700;">微信服务通知</div>
+            <div id="wxPushMsg" style="font-size:12px; color:var(--fg-muted); margin-top:2px;"></div>
+          </div>
+        </div>
+        <div id="miniBody" class="mini-body"></div>
+        <div id="miniTabBar" class="mini-tabbar"></div>
+      </div>
+      <p style="font-size:12px; color:var(--fg-muted); text-align:center; margin:0; max-width:340px;">
+        提示：在工作台或手机老师端点击「接娃拍照签到」「勾选作业完成」，家长端微信弹窗实时显示！
+      </p>
+    </aside>
+  </main>
+
+  <div id="webToast" class="toast hidden"></div>
+
+  <script>
+    const THEMES = {
+      amber: { main: '#d97706', dark: '#b45309', soft: 'rgba(217, 119, 6, 0.12)' },
+      green: { main: '#059669', dark: '#047857', soft: 'rgba(5, 150, 105, 0.10)' },
+      blue:  { main: '#2563eb', dark: '#1d4ed8', soft: 'rgba(37, 99, 235, 0.10)' },
+      rose:  { main: '#e11d48', dark: '#be123c', soft: 'rgba(225, 29, 72, 0.10)' }
+    };
+
+    function getParams() {
+      const p = new URLSearchParams(window.location.search);
+      return {
+        org: (p.get('org') || '').trim(),
+        color: THEMES[p.get('color')] ? p.get('color') : '',
+        clean: p.get('clean') === '1'
+      };
+    }
+
+    function createInitialState() {
+      const p = getParams();
+      return {
+        orgName: p.org || '向阳花小饭桌托管中心',
+        theme: p.color || 'amber',
+        cleanMode: p.clean,
+        viewMode: 'split',
+        mobileView: 'mini',
+        webTab: 'pickup', // pickup | homework | menu | billing
+        miniRole: 'parent',
+        miniTab: 'home',
+        students: [
+          { id: 'k1', name: '陈思彤', school: '城关一小 三年级2班', plan: '全托(午+晚+作业)', monthlyFee: 850, mealPrice: 18, leaveDays: 1, pickupStatus: '待接校', pickupTime: '', checkoutTime: '', picker: '', hw: { yu: true, shu: true, ying: false }, note: '生字抄写工整，数学口算全对，英语跟读待完成。' },
+          { id: 'k2', name: '李浩然', school: '城关一小 二年级1班', plan: '午托+小饭桌', monthlyFee: 520, mealPrice: 15, leaveDays: 0, pickupStatus: '已接到', pickupTime: '11:42', checkoutTime: '', picker: '', hw: { yu: true, shu: false, ying: false }, note: '中午米饭蔬菜全部吃光，午休安静。' },
+          { id: 'k3', name: '赵雨萱', school: '城关二小 四年级3班', plan: '晚托+作业辅导', monthlyFee: 680, mealPrice: 18, leaveDays: 2, pickupStatus: '已接到', pickupTime: '16:28', checkoutTime: '', picker: '', hw: { yu: true, shu: true, ying: true }, note: '三科作业全部辅导检查完毕！' },
+          { id: 'k4', name: '周子豪', school: '城关二小 一年级4班', plan: '全托(午+晚+作业)', monthlyFee: 850, mealPrice: 18, leaveDays: 0, pickupStatus: '已请假', pickupTime: '今日请假退餐', checkoutTime: '', picker: '', hw: { yu: false, shu: false, ying: false }, note: '家长小程序提交请假，已自动记退餐 1 天。' }
+        ],
+        menu: {
+          lunch: '红烧排骨、西红柿炒蛋、清炒西兰花、五常米饭、紫菜蛋花汤',
+          dinner: '手工牛肉饺子、凉拌黄瓜木耳、小米南瓜粥、时令苹果',
+          chefNote: '今日食材 7:30 菜场直采，留样 48 小时，少油低盐。'
+        }
+      };
+    }
+
+    let state = createInitialState();
+    function esc(s) { return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function nowTime() { const d=new Date(); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+    let tmr = null;
+    function showToast(m) { const el=document.getElementById('webToast'); el.textContent=m; el.classList.remove('hidden'); clearTimeout(tmr); tmr=setTimeout(()=>el.classList.add('hidden'),2600); }
+    let wxT = null;
+    function showWx(m) { const el=document.getElementById('wxPushToast'); document.getElementById('wxPushMsg').textContent=m; el.classList.remove('hidden'); clearTimeout(wxT); wxT=setTimeout(()=>el.classList.add('hidden'),4600); }
+
+    function setTheme(k) { state.theme = k; renderAll(); }
+    function setViewMode(m) { state.viewMode = m; renderLayout(); }
+    function setMobileView(v) { state.mobileView = v; renderLayout(); }
+    function toggleClean() { state.cleanMode = !state.cleanMode; renderLayout(); }
+    function setMiniRole(r) { state.miniRole = r; state.miniTab = 'home'; renderMini(); }
+    function resetDemo() { state = createInitialState(); renderAll(); showToast('已重置为初始托管演示数据'); }
+
+    /* 核心联动 */
+    function checkInPickup(id, src) {
+      const st = state.students.find(x => x.id === id);
+      if (!st) return;
+      st.pickupStatus = '已接到';
+      st.pickupTime = nowTime();
+      renderAll();
+      showToast(`${st.name} 接娃实拍签到完成！已实时推送家长微信`);
+      if (st.id === 'k1') {
+        showWx(`【${state.orgName}】放学安全通知：陈思彤已于 ${st.pickupTime} 由带队老师在城关一小门口接到（附现场照片）。`);
+      } else {
+        showWx(`【${state.orgName}】${st.name} 已于 ${st.pickupTime} 拍照签到，家长微信已收到！`);
+      }
+      document.getElementById('syncText').textContent = `刚通过【${src}】完成 ${st.name} 放学拍照签到，家长手机端已实时收到安全提醒！`;
+    }
+
+    function checkOutStudent(id, picker) {
+      const st = state.students.find(x => x.id === id);
+      if (!st) return;
+      st.pickupStatus = '已离校';
+      st.checkoutTime = nowTime();
+      st.picker = picker || '孩子妈妈';
+      renderAll();
+      showToast(`${st.name} 已签退离校（接走人：${st.picker}）`);
+      showWx(`【${state.orgName}】离校通知：${st.name} 已于 ${st.checkoutTime} 由【${st.picker}】接走。`);
+    }
+
+    function toggleHw(id, subj) {
+      const st = state.students.find(x => x.id === id);
+      if (!st) return;
+      st.hw[subj] = !st.hw[subj];
+      renderAll();
+      const map = { yu:'语文', shu:'数学', ying:'英语' };
+      if (st.hw.yu && st.hw.shu && st.hw.ying) {
+        st.note = '今日语数英作业全部完成并检查签字！';
+        showWx(`【${state.orgName}】好消息！${st.name} 今日语数英三科作业已全部完成检查！`);
+      }
+      showToast(`已更新 ${st.name} 的${map[subj]}作业状态，家长小程序已同步`);
+    }
+
+    function parentRequestLeave() {
+      const st = state.students[0];
+      st.pickupStatus = '已请假';
+      st.leaveDays += 1;
+      st.pickupTime = '家长请假退餐';
+      renderAll();
+      showToast('收到家长请假申请！已自动累计退餐 +1 天');
+      showWx(`【${state.orgName}】陈思彤今日请假成功，系统已记录退餐/顺延 +1 天（共 ¥${st.leaveDays * st.mealPrice}）。`);
+      document.getElementById('syncText').textContent = `反向同步：家长刚在小程序提交今日请假，工作台接送表和退餐费账单已自动同步更新！`;
+    }
+
+    function saveMenu() {
+      state.menu.lunch = document.getElementById('menuLunch').value.trim() || state.menu.lunch;
+      state.menu.dinner = document.getElementById('menuDinner').value.trim() || state.menu.dinner;
+      state.menu.chefNote = document.getElementById('menuNote').value.trim() || state.menu.chefNote;
+      renderAll();
+      showToast('今日食谱已更新，家长小程序同步可见！');
+      showWx(`【${state.orgName}】今日最新食谱已公示，点击查看午餐/晚餐营养搭配。`);
+    }
+
+    function renderBrand() {
+      const th = THEMES[state.theme] || THEMES.amber;
+      document.body.style.setProperty('--brand', th.main);
+      document.body.style.setProperty('--brand-dark', th.dark);
+      document.body.style.setProperty('--brand-soft', th.soft);
+      const nm = state.orgName || '向阳花小饭桌托管中心';
+      document.title = nm + ' · 小饭桌与托管演示';
+      const inp = document.getElementById('orgNameInput');
+      if (document.activeElement !== inp) inp.value = nm;
+      document.getElementById('webOrgTitle').textContent = nm;
+      document.getElementById('miniOrgTitle').textContent = nm;
+      document.getElementById('mobileOrgLabel').textContent = nm;
+      document.getElementById('webLogo').textContent = nm.slice(0, 2);
+      document.querySelectorAll('.color-dot').forEach(d => d.classList.toggle('active', d.dataset.color === state.theme));
+    }
+
+    function renderLayout() {
+      document.getElementById('demoTopbar').classList.toggle('hidden', state.cleanMode);
+      document.getElementById('cleanRestoreBtn').classList.toggle('hidden', !state.cleanMode || getParams().clean);
+      const web = document.getElementById('webPanel');
+      const mini = document.getElementById('miniPanel');
+      const isMob = window.innerWidth <= 960;
+      ['split','web','mini'].forEach(m => document.getElementById('mode-'+m).className = 'seg-btn ' + (state.viewMode===m?'active':''));
+      document.getElementById('m-mode-mini').className = 'seg-btn ' + (state.mobileView==='mini'?'active':'');
+      document.getElementById('m-mode-web').className = 'seg-btn ' + (state.mobileView==='web'?'active':'');
+      if (isMob) { web.classList.toggle('hidden', state.mobileView!=='web'); mini.classList.toggle('hidden', state.mobileView!=='mini'); }
+      else { web.classList.toggle('hidden', state.viewMode==='mini'); mini.classList.toggle('hidden', state.viewMode==='web'); mini.style.margin = state.viewMode==='mini'?'0 auto':''; }
+    }
+
+    function renderWeb() {
+      const navs = [
+        { id:'pickup', label:'放学接送签到' },
+        { id:'homework', label:'语数英作业反馈' },
+        { id:'menu', label:'今日小饭桌食谱' },
+        { id:'billing', label:'月托计费与退餐' }
+      ];
+      document.getElementById('webNav').innerHTML = navs.map(n => `<button class="nav-item ${state.webTab===n.id?'active':''}" onclick="state.webTab='${n.id}';renderWeb();">${n.label}</button>`).join('');
+
+      const picked = state.students.filter(s => s.pickupStatus==='已接到'||s.pickupStatus==='已离校').length;
+      const hwDone = state.students.filter(s => s.hw.yu && s.hw.shu && s.hw.ying).length;
+      const totalRefund = state.students.reduce((sum, s) => sum + s.leaveDays * s.mealPrice, 0);
+      const tEl = document.getElementById('pageTitle');
+      const sEl = document.getElementById('pageSub');
+      const aEl = document.getElementById('pageActions');
+      const bEl = document.getElementById('webContent');
+      aEl.innerHTML = `<button class="btn btn-primary" onclick="checkInPickup('k1','电脑工作台')">一键演示：陈思彤接到拍照</button>`;
+
+      if (state.webTab === 'pickup') {
+        tEl.textContent = '放学接娃与离校签退闭环';
+        sEl.textContent = '每一个孩子接到校门拍照推送家长微信，离校登记接送人，家长彻底放心';
+        bEl.innerHTML = `
+          <div class="kpi-grid">
+            <div class="card"><div class="kpi-label">在托人数</div><div class="kpi-val mono">${state.students.length} 人</div></div>
+            <div class="card"><div class="kpi-label">今日已安全接到</div><div class="kpi-val mono" style="color:var(--success);">${picked} 人</div></div>
+            <div class="card"><div class="kpi-label">作业全部完成</div><div class="kpi-val mono brand-text">${hwDone} 人</div></div>
+            <div class="card"><div class="kpi-label">本月请假待退餐</div><div class="kpi-val mono">¥${totalRefund}</div></div>
+          </div>
+          <div class="card card-flush">
+            <div class="table-wrap"><table><thead><tr><th>孩子 / 学校班级</th><th>套餐</th><th>接送状态</th><th>签到/签退留痕</th><th style="text-align:right;">操作</th></tr></thead><tbody>
+              ${state.students.map(s => `
+                <tr>
+                  <td><strong>${esc(s.name)}</strong><div style="color:var(--fg-muted);">${esc(s.school)}</div></td>
+                  <td>${esc(s.plan)}</td>
+                  <td><span class="badge ${s.pickupStatus==='已接到'||s.pickupStatus==='已离校'?'badge-success':(s.pickupStatus==='已请假'?'badge-brand':'badge-warning')}">${esc(s.pickupStatus)}</span></td>
+                  <td class="mono" style="color:var(--fg-muted);">${esc(s.pickupTime || '-')}${s.checkoutTime ? `<br>签退 ${esc(s.checkoutTime)} (${esc(s.picker)})` : ''}</td>
+                  <td style="text-align:right;">
+                    ${s.pickupStatus==='待接校' ? `<button class="btn btn-primary btn-sm" onclick="checkInPickup('${s.id}','电脑工作台')">接到拍照签到</button>` : ''}
+                    ${s.pickupStatus==='已接到' ? `<button class="btn btn-outline btn-sm" onclick="checkOutStudent('${s.id}','孩子妈妈')">离校签退</button>` : ''}
+                    ${s.pickupStatus==='已离校' || s.pickupStatus==='已请假' ? '<span style="color:var(--fg-muted);">已归档</span>' : ''}
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody></table></div>
+          </div>
+        `;
+      } else if (state.webTab === 'homework') {
+        tEl.textContent = '语数英作业完成清单与老师简评';
+        sEl.textContent = '勾一勾完成状态，家长小程序秒看到孩子今天写完哪科作业';
+        bEl.innerHTML = `<div class="card card-flush"><div class="table-wrap"><table><thead><tr><th>孩子</th><th>勾选作业完成情况（点即可切换）</th><th>老师反馈简评</th></tr></thead><tbody>
+          ${state.students.map(s => `
+            <tr>
+              <td><strong>${esc(s.name)}</strong><div style="color:var(--fg-muted);">${esc(s.school)}</div></td>
+              <td>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button class="hw-check ${s.hw.yu?'done':''}" onclick="toggleHw('${s.id}','yu')">${s.hw.yu?'✓ ':'○ '}语文</button>
+                  <button class="hw-check ${s.hw.shu?'done':''}" onclick="toggleHw('${s.id}','shu')">${s.hw.shu?'✓ ':'○ '}数学</button>
+                  <button class="hw-check ${s.hw.ying?'done':''}" onclick="toggleHw('${s.id}','ying')">${s.hw.ying?'✓ ':'○ '}英语</button>
+                </div>
+              </td>
+              <td style="color:var(--fg-muted);">${esc(s.note)}</td>
+            </tr>
+          `).join('')}
+        </tbody></table></div></div>`;
+      } else if (state.webTab === 'menu') {
+        tEl.textContent = '今日小饭桌食谱公示';
+        sEl.textContent = '修改后点击保存，家长端微信小程序立刻看到今日菜单';
+        bEl.innerHTML = `
+          <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+            <div><label style="font-size:12px;color:var(--fg-muted);display:block;margin-bottom:4px;">午餐营养搭配</label><input id="menuLunch" class="input" value="${esc(state.menu.lunch)}" /></div>
+            <div><label style="font-size:12px;color:var(--fg-muted);display:block;margin-bottom:4px;">晚餐营养搭配</label><input id="menuDinner" class="input" value="${esc(state.menu.dinner)}" /></div>
+            <div><label style="font-size:12px;color:var(--fg-muted);display:block;margin-bottom:4px;">食材采购与留样说明</label><textarea id="menuNote" class="textarea" rows="2">${esc(state.menu.chefNote)}</textarea></div>
+            <div><button class="btn btn-primary" onclick="saveMenu()">保存并同步公示到家长小程序</button></div>
+          </div>
+        `;
+      } else {
+        tEl.textContent = '月托/学期托计费与请假退餐核算';
+        sEl.textContent = '告别纸本算错退餐费，请假天数自动乘餐标结算';
+        bEl.innerHTML = `<div class="card card-flush"><div class="table-wrap"><table><thead><tr><th>孩子</th><th>托管套餐</th><th>月费标准</th><th>餐标/天</th><th>请假天数</th><th>应退/顺延餐费</th><th>应交净额</th></tr></thead><tbody>
+          ${state.students.map(s => {
+            const ref = s.leaveDays * s.mealPrice;
+            return `<tr>
+              <td><strong>${esc(s.name)}</strong></td>
+              <td>${esc(s.plan)}</td>
+              <td class="mono">¥${s.monthlyFee}</td>
+              <td class="mono">¥${s.mealPrice}</td>
+              <td class="mono">${s.leaveDays} 天</td>
+              <td class="mono" style="color:var(--warning);font-weight:700;">-¥${ref}</td>
+              <td class="mono brand-text"><strong>¥${s.monthlyFee - ref}</strong></td>
+            </tr>`;
+          }).join('')}
+        </tbody></table></div></div>`;
+      }
+    }
+
+    function renderMini() {
+      document.getElementById('role-parent').className = 'seg-btn ' + (state.miniRole==='parent'?'active':'');
+      document.getElementById('role-teacher').className = 'seg-btn ' + (state.miniRole==='teacher'?'active':'');
+      const b = document.getElementById('miniBody');
+      const bar = document.getElementById('miniTabBar');
+
+      if (state.miniRole === 'parent') {
+        const s = state.students[0];
+        const tabs = [
+          { id:'home', label:'接送动态' },
+          { id:'hw', label:'今日作业' },
+          { id:'menu', label:'今日食谱' },
+          { id:'bill', label:'月托账单' }
+        ];
+        bar.innerHTML = tabs.map(t => `<button class="mini-tab-btn ${state.miniTab===t.id?'active':''}" onclick="state.miniTab='${t.id}';renderMini();"><span>●</span><span>${t.label}</span></button>`).join('');
+
+        if (state.miniTab === 'home') {
+          b.innerHTML = `
+            <div class="mini-hero">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div><div style="font-size:15px;font-weight:700;">${esc(s.name)} · 今日托管</div><div style="font-size:12px;opacity:0.9;margin-top:2px;">${esc(s.school)}</div></div>
+                <span style="padding:2px 9px;border-radius:999px;background:rgba(255,255,255,0.22);font-size:12px;">${esc(s.pickupStatus)}</span>
+              </div>
+              <div style="font-size:12px;opacity:0.92;margin-top:10px;">
+                ${s.pickupStatus==='待接校' ? '放学后老师将在校门口实拍照片并微信通知您。' : (s.pickupStatus==='已请假' ? '已请假，系统已自动计算退餐/顺延 1 天。' : `已于 ${esc(s.pickupTime)} 安全接到${s.checkoutTime ? '，'+esc(s.checkoutTime)+'由'+esc(s.picker)+'接走':''}。`)}
+              </div>
+            </div>
+            ${s.pickupStatus==='已接到' || s.pickupStatus==='已离校' ? `
+              <div class="photo-card">
+                <div class="brand-logo" style="width:42px;height:42px;font-size:12px;">实拍</div>
+                <div><strong>校门口接娃现场照片已留存</strong><div style="color:var(--fg-muted);">拍摄时间：${esc(s.pickupTime)} · 带队张老师</div></div>
+              </div>
+            ` : ''}
+            <button class="btn btn-outline btn-block" onclick="parentRequestLeave()">临时有事：一键请假并退今日餐费</button>
+            <div class="mini-card">
+              <div style="font-weight:700;font-size:13px;margin-bottom:6px;">语数英作业速览</div>
+              <div style="display:flex;gap:6px;">
+                <span class="badge ${s.hw.yu?'badge-success':'badge-warning'}">语文${s.hw.yu?'✓':'待完成'}</span>
+                <span class="badge ${s.hw.shu?'badge-success':'badge-warning'}">数学${s.hw.shu?'✓':'待完成'}</span>
+                <span class="badge ${s.hw.ying?'badge-success':'badge-warning'}">英语${s.hw.ying?'✓':'待完成'}</span>
+              </div>
+            </div>
+          `;
+        } else if (state.miniTab === 'hw') {
+          b.innerHTML = `
+            <div class="mini-card">
+              <div style="font-weight:700;font-size:13px;margin-bottom:8px;">${esc(s.name)} 今日作业打卡</div>
+              <div style="display:flex;flex-direction:column;gap:8px;font-size:12px;">
+                <div style="display:flex;justify-content:space-between;padding:8px;background:var(--bg);border-radius:8px;"><span>语文作业辅导检查</span><strong style="color:${s.hw.yu?'var(--success)':'var(--warning)'};">${s.hw.yu?'已完成 ✓':'辅导中'}</strong></div>
+                <div style="display:flex;justify-content:space-between;padding:8px;background:var(--bg);border-radius:8px;"><span>数学作业辅导检查</span><strong style="color:${s.hw.shu?'var(--success)':'var(--warning)'};">${s.hw.shu?'已完成 ✓':'辅导中'}</strong></div>
+                <div style="display:flex;justify-content:space-between;padding:8px;background:var(--bg);border-radius:8px;"><span>英语朗读/单词听写</span><strong style="color:${s.hw.ying?'var(--success)':'var(--warning)'};">${s.hw.ying?'已完成 ✓':'待完成'}</strong></div>
+              </div>
+              <div style="margin-top:10px;font-size:12px;color:var(--fg-muted);">老师简评：${esc(s.note)}</div>
+            </div>
+          `;
+        } else if (state.miniTab === 'menu') {
+          b.innerHTML = `
+            <div class="mini-card"><div style="font-weight:700;font-size:13px;">今日午餐食谱</div><div style="font-size:12px;color:var(--fg-muted);margin-top:5px;">${esc(state.menu.lunch)}</div></div>
+            <div class="mini-card"><div style="font-weight:700;font-size:13px;">今日晚餐食谱</div><div style="font-size:12px;color:var(--fg-muted);margin-top:5px;">${esc(state.menu.dinner)}</div></div>
+            <div class="mini-card"><div style="font-weight:700;font-size:13px;">后厨阳光承诺</div><div style="font-size:12px;color:var(--fg-muted);margin-top:5px;">${esc(state.menu.chefNote)}</div></div>
+          `;
+        } else {
+          const ref = s.leaveDays * s.mealPrice;
+          b.innerHTML = `
+            <div class="mini-card">
+              <div style="font-size:12px;color:var(--fg-muted);">${esc(s.plan)}</div>
+              <div class="mono brand-text" style="font-size:26px;font-weight:800;margin:6px 0;">¥${s.monthlyFee - ref}</div>
+              <div style="font-size:12px;color:var(--fg-muted);">月托标准：¥${s.monthlyFee}/月<br>本月请假退餐：${s.leaveDays} 天 × ¥${s.mealPrice} = -¥${ref}</div>
+            </div>
+          `;
+        }
+      } else {
+        bar.innerHTML = `<button class="mini-tab-btn active" style="grid-column:span 4;"><span>●</span><span>带队老师手机一键接娃与辅导</span></button>`;
+        b.innerHTML = state.students.map(s => `
+          <div class="mini-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;"><strong>${esc(s.name)}</strong><span class="badge ${s.pickupStatus==='已接到'||s.pickupStatus==='已离校'?'badge-success':'badge-warning'}">${esc(s.pickupStatus)}</span></div>
+            <div style="font-size:12px;color:var(--fg-muted);margin:3px 0 8px;">${esc(s.school)}</div>
+            <div style="display:flex;gap:6px;">
+              ${s.pickupStatus==='待接校' ? `<button class="btn btn-primary btn-block" onclick="checkInPickup('${s.id}','老师端小程序')">拍照签到推家长</button>` : ''}
+              ${s.pickupStatus==='已接到' ? `<button class="btn btn-outline btn-block" onclick="checkOutStudent('${s.id}','孩子家长')">登记离校签退</button>` : ''}
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderAll() { renderBrand(); renderLayout(); renderWeb(); renderMini(); }
+    document.getElementById('orgNameInput').addEventListener('input', e => { state.orgName = e.target.value.trim() || '向阳花小饭桌托管中心'; renderBrand(); });
+    window.addEventListener('resize', renderLayout);
+    renderAll();
+  </script>
+</body>
+</html>
