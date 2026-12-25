@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>本地零售预订小程序 · 蛋糕 / 水果团购 / 桶装水演示</title>
+  <style>
+    .app-shell {
+      --bg: #f4f5f8;
+      --card: #ffffff;
+      --sidebar: #f8fafc;
+      --content: #edf1f7;
+      --border: #e2e8f0;
+      --border-soft: #eef2f6;
+      --fg: #0f172a;
+      --fg-muted: #64748b;
+      --fg-subtle: #94a3b8;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --error: #dc2626;
+      --error-bg: #fef2f2;
+      --brand: #e11d48;
+      --brand-dark: #be123c;
+      --brand-soft: rgba(225, 29, 72, 0.10);
+      --radius: 12px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 28px -10px rgba(15, 23, 42, 0.14);
+      --shadow-phone: 0 22px 48px -14px rgba(15, 23, 42, 0.25);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+      font-size: 14px; line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea { font-family: inherit; font-size: inherit; }
+    button { cursor: pointer; border: none; background: transparent; color: inherit; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .brand-bg { background: var(--brand); color: #fff; }
+    .brand-text { color: var(--brand); }
+    .brand-soft { background: var(--brand-soft); color: var(--brand); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 7px 14px; border-radius: 8px; font-size: 12px; font-weight: 600;
+      transition: all 0.15s ease; white-space: nowrap;
+    }
+    .btn-primary { background: var(--brand); color: #fff; }
+    .btn-primary:hover { background: var(--brand-dark); }
+    .btn-outline { background: var(--card); border: 1px solid var(--border); color: var(--fg); }
+    .btn-outline:hover { background: var(--content); }
+    .btn-soft { background: var(--brand-soft); color: var(--brand); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
+    .btn-block { width: 100%; padding: 9px 14px; }
+
+    .input, .select, .textarea {
+      width: 100%; padding: 8px 11px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--card); color: var(--fg);
+      font-size: 13px; outline: none;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft);
+    }
+
+    .badge {
+      display: inline-flex; align-items: center; padding: 2px 8px;
+      border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap;
+    }
+    .badge-brand { background: var(--brand-soft); color: var(--brand); }
+    .badge-success { background: var(--success-bg); color: var(--success); }
+    .badge-warning { background: var(--warning-bg); color: var(--warning); }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: var(--card); border-bottom: 1px solid var(--border); padding: 10px 16px;
+    }
+    .topbar-inner {
+      max-width: 1520px; margin: 0 auto;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .topbar-left, .topbar-right { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .org-input { width: 168px; padding: 5px 10px; font-size: 12px; font-weight: 600; }
+    .color-dots { display: flex; align-items: center; gap: 6px; }
+    .color-dot {
+      width: 18px; height: 18px; border-radius: 999px; border: 2px solid #fff;
+      box-shadow: 0 0 0 1px var(--border); transition: transform 0.15s;
+    }
+    .color-dot:hover { transform: scale(1.15); }
+    .color-dot.active { box-shadow: 0 0 0 2px var(--fg); }
+
+    .seg-control {
+      display: inline-flex; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 2px; gap: 2px;
+    }
+    .seg-btn {
+      padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 600;
+      color: var(--fg-muted); transition: all 0.15s; white-space: nowrap;
+    }
+    .seg-btn.active { background: var(--brand); color: #fff; }
+
+    .sync-bar {
+      background: var(--content); border-bottom: 1px solid var(--border);
+      padding: 7px 16px; font-size: 12px; color: var(--fg-muted);
+    }
+    .sync-bar-inner {
+      max-width: 1520px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+
+    .mobile-switcher {
+      display: none; position: sticky; top: 0; z-index: 25;
+      background: var(--card); border-bottom: 1px solid var(--border);
+      padding: 10px 12px; align-items: center; justify-content: space-between; gap: 8px;
+    }
+
+    .main-wrap {
+      max-width: 1520px; margin: 0 auto; padding: 18px 16px 32px;
+      display: flex; gap: 20px; align-items: flex-start;
+    }
+
+    .web-shell {
+      flex: 1; min-width: 0; background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; box-shadow: var(--shadow-sm); display: flex; overflow: hidden; min-height: 690px;
+    }
+    .web-sidebar {
+      width: 210px; flex-shrink: 0; background: var(--sidebar); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column;
+    }
+    .brand-box {
+      padding: 15px 14px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .brand-logo {
+      width: 38px; height: 38px; border-radius: 10px; background: var(--brand); color: #fff;
+      font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .web-nav { padding: 10px 8px; display: flex; flex-direction: column; gap: 4px; }
+    .nav-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 11px; border-radius: 8px; font-size: 13px; font-weight: 500;
+      color: var(--fg-muted); text-align: left; white-space: nowrap;
+    }
+    .nav-item:hover { background: var(--content); color: var(--fg); }
+    .nav-item.active { background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+    .sidebar-footer {
+      margin-top: auto; padding: 12px 14px; border-top: 1px solid var(--border);
+      font-size: 12px; color: var(--fg-muted);
+    }
+
+    .web-main { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--bg); }
+    .page-header {
+      background: var(--card); border-bottom: 1px solid var(--border); padding: 14px 20px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .page-title { margin: 0; font-size: 16px; font-weight: 700; }
+    .page-sub { margin: 2px 0 0; font-size: 12px; color: var(--fg-muted); }
+    .page-body { padding: 16px 20px 24px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 15px; box-shadow: var(--shadow-sm);
+    }
+    .card-flush { padding: 0; overflow: hidden; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .kpi-label { font-size: 12px; color: var(--fg-muted); }
+    .kpi-val { font-size: 22px; font-weight: 800; margin-top: 4px; }
+    .kpi-sub { font-size: 12px; color: var(--fg-muted); margin-top: 4px; }
+
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; }
+    th {
+      padding: 10px 12px; background: var(--sidebar); color: var(--fg-muted);
+      border-bottom: 1px solid var(--border); font-weight: 600; white-space: nowrap;
+    }
+    td { padding: 11px 12px; border-bottom: 1px solid var(--border-soft); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+
+    .save-compare {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    }
+    .compare-box {
+      border-radius: 10px; padding: 13px; border: 1px solid var(--border); background: var(--bg);
+    }
+
+    /* 手机模拟器 */
+    .mini-col {
+      width: 368px; flex-shrink: 0; display: flex; flex-direction: column;
+      align-items: center; gap: 10px; position: sticky; top: 72px;
+    }
+    .phone-frame {
+      width: 356px; max-width: 100%; height: 670px;
+      border-radius: 36px; border: 8px solid #1e293b; background: var(--bg);
+      overflow: hidden; display: flex; flex-direction: column; position: relative;
+      box-shadow: var(--shadow-phone);
+    }
+    .mini-header { background: var(--brand); color: #fff; padding: 12px 16px 10px; flex-shrink: 0; }
+    .mini-status { display: flex; justify-content: space-between; font-size: 12px; opacity: 0.9; margin-bottom: 7px; }
+    .mini-nav-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .wx-capsule {
+      display: inline-flex; align-items: center; gap: 7px; padding: 3px 9px;
+      border-radius: 999px; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.28); font-size: 12px;
+    }
+    .mini-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .mini-hero { background: var(--brand); color: #fff; border-radius: 14px; padding: 14px; }
+    .mini-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .mini-tabbar {
+      background: var(--card); border-top: 1px solid var(--border); padding: 7px 6px;
+      display: grid; grid-template-columns: repeat(3, 1fr); flex-shrink: 0;
+    }
+    .mini-tab-btn {
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-size: 12px; color: var(--fg-muted); padding: 3px 0;
+    }
+    .mini-tab-btn.active { color: var(--brand); font-weight: 700; }
+
+    .wx-push {
+      position: absolute; left: 10px; right: 10px; top: 74px; z-index: 20;
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; box-shadow: var(--shadow-md); display: flex; gap: 9px; align-items: flex-start;
+    }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      padding: 5px 10px; border-radius: 7px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--bg); color: var(--fg);
+    }
+    .chip.active { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 50; background: rgba(15,23,42,0.52);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      width: 100%; max-width: 420px; box-shadow: var(--shadow-md); overflow: hidden;
+    }
+    .modal-head {
+      padding: 13px 16px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .modal-body { padding: 16px; max-height: 75vh; overflow-y: auto; }
+    .form-group { margin-bottom: 11px; }
+    .form-label { display: block; font-size: 12px; color: var(--fg-muted); margin-bottom: 4px; font-weight: 500; }
+
+    .toast {
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+      z-index: 60; background: #0f172a; color: #fff; padding: 10px 18px;
+      border-radius: 10px; font-size: 12px; font-weight: 500; box-shadow: var(--shadow-md); max-width: 92vw;
+    }
+
+    @media (max-width: 1120px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .save-compare { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 960px) {
+      .desktop-only { display: none !important; }
+      .mobile-switcher { display: flex; }
+      .main-wrap { padding: 12px 10px 28px; flex-direction: column; align-items: center; }
+      .web-shell { flex-direction: column; width: 100%; min-height: auto; }
+      .web-sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
+      .web-nav { flex-direction: row; overflow-x: auto; padding: 8px; }
+      .sidebar-footer { display: none; }
+      .mini-col { position: static; width: 100%; }
+      .phone-frame { width: 100%; max-width: 420px; height: 640px; border-width: 6px; border-radius: 26px; }
+    }
+  </style>
+</head>
+<body class="app-shell">
+
+  <header id="demoTopbar" class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <span class="badge badge-brand">零售三合一白标演示</span>
+        <div class="seg-control">
+          <button id="type-cake" class="seg-btn active" onclick="switchBizType('cake')">本地蛋糕店</button>
+          <button id="type-fruit" class="seg-btn" onclick="switchBizType('fruit')">水果团购</button>
+          <button id="type-water" class="seg-btn" onclick="switchBizType('water')">桶装水站</button>
+        </div>
+        <input id="orgNameInput" class="input org-input" type="text" maxlength="18" value="甜蜜时光私房蛋糕" placeholder="输入店名实时换皮" />
+        <div class="color-dots">
+          <button class="color-dot active" data-color="rose" onclick="setTheme('rose')" style="background:#e11d48" aria-label="烘焙玫红"></button>
+          <button class="color-dot" data-color="green" onclick="setTheme('green')" style="background:#059669" aria-label="鲜果翠绿"></button>
+          <button class="color-dot" data-color="blue" onclick="setTheme('blue')" style="background:#0284c7" aria-label="泉水湛蓝"></button>
+          <button class="color-dot" data-color="orange" onclick="setTheme('orange')" style="background:#ea580c" aria-label="活力暖橙"></button>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="seg-control desktop-only">
+          <button id="mode-split" class="seg-btn active" onclick="setViewMode('split')">双端联动</button>
+          <button id="mode-web" class="seg-btn" onclick="setViewMode('web')">仅工作台</button>
+          <button id="mode-mini" class="seg-btn" onclick="setViewMode('mini')">仅小程序</button>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="toggleClean()">纯净视图</button>
+        <button class="btn btn-outline btn-sm" onclick="resetDemo()">重置演示</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="mobileSwitcher" class="mobile-switcher">
+    <div id="mobileOrgLabel" class="truncate" style="font-weight:700; font-size:14px;">甜蜜时光私房蛋糕</div>
+    <div class="seg-control">
+      <button id="m-mode-mini" class="seg-btn active" onclick="setMobileView('mini')">微信小程序</button>
+      <button id="m-mode-web" class="seg-btn" onclick="setMobileView('web')">商家工作台</button>
+    </div>
+  </div>
+
+  <div class="sync-bar">
+    <div class="sync-bar-inner">
+      <span id="syncText">双端实时互通：在手机小程序下单预订 / 拼团 / 叫水，左侧商家工作台实时接单并计算省下平台抽佣。</span>
+      <button id="cleanRestoreBtn" class="btn btn-soft btn-sm hidden" onclick="toggleClean()">显示换皮栏</button>
+    </div>
+  </div>
+
+  <main class="main-wrap">
+    <section id="webPanel" class="web-shell">
+      <aside class="web-sidebar">
+        <div class="brand-box">
+          <div id="webLogo" class="brand-logo">甜蜜</div>
+          <div style="min-width:0;">
+            <div id="webOrgTitle" class="truncate" style="font-weight:700; font-size:14px;">甜蜜时光私房蛋糕</div>
+            <div id="webRoleSub" class="truncate" style="font-size:12px; color:var(--fg-muted);">免抽佣接单工作台</div>
+          </div>
+        </div>
+        <nav id="webNav" class="web-nav"></nav>
+        <div class="sidebar-footer">
+          <div><strong>店铺版 · 独立冠名</strong></div>
+          <div style="margin-top:2px;">0% 平台抽佣 · 老客直达</div>
+        </div>
+      </aside>
+
+      <div class="web-main">
+        <div class="page-header">
+          <div>
+            <h1 id="pageTitle" class="page-title">今日接单看板</h1>
+            <p id="pageSub" class="page-sub">零平台扣点，所有顾客沉淀为本店微信老客户</p>
+          </div>
+          <div id="pageActions" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+        </div>
+        <div id="webContent" class="page-body"></div>
+      </div>
+    </section>
+
+    <aside id="miniPanel" class="mini-col">
+      <div style="width:100%; max-width:356px; display:flex; align-items:center; justify-content:space-between; background:var(--card); border:1px solid var(--border); border-radius:10px; padding:7px 11px; font-size:12px;">
+        <span style="color:var(--fg-muted); font-weight:600;">顾客手机视角</span>
+        <span id="miniTagBadge" class="badge badge-brand">蛋糕微信预订</span>
+      </div>
+      <div class="phone-frame">
+        <div class="mini-header">
+          <div class="mini-status"><span class="mono" style="font-weight:600;">16:20</span><span class="mono">5G · 95%</span></div>
+          <div class="mini-nav-row">
+            <div id="miniOrgTitle" class="truncate" style="font-weight:700; font-size:15px;">甜蜜时光私房蛋糕</div>
+            <div class="wx-capsule"><span>•••</span><span style="opacity:0.4;">|</span><span>◎</span></div>
+          </div>
+        </div>
+
+        <div id="wxPushToast" class="wx-push hidden">
+          <div class="brand-logo" style="width:26px; height:26px; border-radius:7px; font-size:12px;">微</div>
+          <div style="flex:1; min-width:0;">
+            <div style="font-size:12px; font-weight:700;">微信服务通知</div>
+            <div id="wxPushMsg" style="font-size:12px; color:var(--fg-muted); margin-top:2px;"></div>
+          </div>
+        </div>
+
+        <div id="miniBody" class="mini-body"></div>
+        <div id="miniTabBar" class="mini-tabbar"></div>
+      </div>
+      <p style="font-size:12px; color:var(--fg-muted); text-align:center; margin:0; max-width:340px;">
+        点击手机里「提交预订 / 参与接龙 / 一键叫水」，左侧工作台同步出现新订单！
+      </p>
+    </aside>
+  </main>
+
+  <div id="modalBackdrop" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="modalTitle" style="margin:0; font-size:14px; font-weight:700;">操作</h2>
+        <button onclick="closeModal()" style="font-size:20px; color:var(--fg-muted);">&times;</button>
+      </div>
+      <div id="modalContent" class="modal-body"></div>
+    </div>
+  </div>
+  <div id="webToast" class="toast hidden"></div>
+
+  <script>
+    const THEMES = {
+      rose:   { main: '#e11d48', dark: '#be123c', soft: 'rgba(225, 29, 72, 0.10)' },
+      green:  { main: '#059669', dark: '#047857', soft: 'rgba(5, 150, 105, 0.10)' },
+      blue:   { main: '#0284c7', dark: '#0369a1', soft: 'rgba(2, 132, 199, 0.10)' },
+      orange: { main: '#ea580c', dark: '#c2410c', soft: 'rgba(234, 88, 12, 0.10)' }
+    };
+
+    const BIZ_PRESETS = {
+      cake: {
+        label: '蛋糕微信预订',
+        defaultName: '甜蜜时光私房蛋糕',
+        theme: 'rose',
+        sub: '免抽佣裱花排产工作台',
+        feeRate: 0.18,
+        feeDesc: '对比美团/饿了么约18%抽佣',
+        tabs: [
+          { id: 'overview', label: '接单与省钱看板' },
+          { id: 'orders', label: '裱花排产订单' },
+          { id: 'products', label: '蛋糕款式与报价' }
+        ],
+        miniTabs: [
+          { id: 'home', label: '选款式' },
+          { id: 'cart', label: '预约单' },
+          { id: 'mine', label: '我的订单' }
+        ]
+      },
+      fruit: {
+        label: '社区水果团购',
+        defaultName: '鲜果邻里社区团购',
+        theme: 'green',
+        sub: '接龙核销与储值工作台',
+        feeRate: 0.15,
+        feeDesc: '对比团购/外卖平台约15%抽佣',
+        tabs: [
+          { id: 'overview', label: '团购总览看板' },
+          { id: 'orders', label: '到店核销清单' },
+          { id: 'products', label: '今日接龙商品' }
+        ],
+        miniTabs: [
+          { id: 'home', label: '今日团购' },
+          { id: 'cart', label: '我的核销码' },
+          { id: 'mine', label: '储值余额' }
+        ]
+      },
+      water: {
+        label: '桶装水电子水票',
+        defaultName: '秦巴山泉送水站',
+        theme: 'blue',
+        sub: '电子水票与派单工作台',
+        feeRate: 0.10,
+        feeDesc: '对比电话漏单与散客流失节省估算',
+        tabs: [
+          { id: 'overview', label: '叫水与水票看板' },
+          { id: 'orders', label: '派单配送核销' },
+          { id: 'products', label: '水票套餐与客户' }
+        ],
+        miniTabs: [
+          { id: 'home', label: '一键叫水' },
+          { id: 'cart', label: '买水票' },
+          { id: 'mine', label: '叫水记录' }
+        ]
+      }
+    };
+
+    function getParams() {
+      const p = new URLSearchParams(window.location.search);
+      return {
+        type: BIZ_PRESETS[p.get('type')] ? p.get('type') : '',
+        org: (p.get('org') || '').trim(),
+        color: THEMES[p.get('color')] ? p.get('color') : '',
+        clean: p.get('clean') === '1'
+      };
+    }
+
+    function createInitialState() {
+      const p = getParams();
+      const bizType = p.type || 'cake';
+      const preset = BIZ_PRESETS[bizType];
+      return {
+        bizType,
+        orgName: p.org || preset.defaultName,
+        theme: p.color || preset.theme,
+        cleanMode: p.clean,
+        viewMode: 'split',
+        mobileView: 'mini',
+        webTab: 'overview',
+        miniTab: 'home',
+        // 蛋糕选择状态
+        cakeDraft: { itemId: 'ck1', size: '6寸(3-5人)', bless: '生日快乐，天天开心', mode: '到店自提', slot: '明天 16:00' },
+        // 顾客储值 / 水票
+        memberBalance: 200,
+        waterTickets: 8,
+        cakeItems: [
+          { id: 'ck1', name: '动物奶油草莓水果款', price6: 138, price8: 188, tag: '爆款' },
+          { id: 'ck2', name: '奥利奥咸奶油轻奢款', price6: 148, price8: 198, tag: '热卖' },
+          { id: 'ck3', name: '低糖芒果千层生日款', price6: 158, price8: 218, tag: '推荐' }
+        ],
+        fruitItems: [
+          { id: 'fr1', name: '红颜奶油草莓(2斤礼盒)', price: 39.9, origin: '¥58', joined: 24, left: 6 },
+          { id: 'fr2', name: '赣南脐橙(10斤整箱)', price: 29.9, origin: '¥45', joined: 38, left: 12 },
+          { id: 'fr3', name: '智利车厘子JJ级(2斤)', price: 69.9, origin: '¥99', joined: 17, left: 3 }
+        ],
+        waterItems: [
+          { id: 'wt1', name: '秦巴山泉18.9L桶装水(10桶票)', price: 150, count: 11, bonus: '买10送1' },
+          { id: 'wt2', name: '商洛天然弱碱水(20桶票)', price: 280, count: 23, bonus: '买20送3' },
+          { id: 'wt3', name: '一次性桶装水(5桶体验)', price: 85, count: 5, bonus: '免费上门' }
+        ],
+        orders: {
+          cake: [
+            { id: 'CK-2041', customer: '林女士 138****4521', detail: '动物奶油草莓水果款 · 6寸 · 祝福:祝妈妈生日快乐', time: '今天 17:30 自提', amount: 138, status: '制作中' },
+            { id: 'CK-2040', customer: '王先生 139****8810', detail: '奥利奥咸奶油轻奢款 · 8寸 · 祝福:Happy Birthday', time: '明天 11:00 同城送', amount: 198, status: '待接单' }
+          ],
+          fruit: [
+            { id: 'FR-8831', customer: '周女士 136****9022', detail: '红颜奶油草莓(2斤礼盒) ×1', code: '6842', time: '今天 18:00 前自提', amount: 39.9, status: '待核销' },
+            { id: 'FR-8830', customer: '张先生 158****1123', detail: '赣南脐橙(10斤整箱) ×2', code: '3109', time: '已自提核销', amount: 59.8, status: '已完成' }
+          ],
+          water: [
+            { id: 'WT-5102', customer: '陈女士 · 怡景苑3号楼502', detail: '秦巴山泉18.9L ×1桶（水票抵扣）', time: '今天 16:05 下单', amount: 15, status: '待配送' },
+            { id: 'WT-5101', customer: '刘老板 · 东街便利店', detail: '秦巴山泉18.9L ×2桶（水票抵扣）', time: '今天 14:20 已送达', amount: 30, status: '已送达' }
+          ]
+        }
+      };
+    }
+
+    let state = createInitialState();
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+    function nowTime() {
+      const d = new Date();
+      return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+    }
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('webToast');
+      el.textContent = msg; el.classList.remove('hidden');
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+    let wxTimer = null;
+    function showWxPush(msg) {
+      const el = document.getElementById('wxPushToast');
+      document.getElementById('wxPushMsg').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(wxTimer); wxTimer = setTimeout(() => el.classList.add('hidden'), 4500);
+    }
+
+    function switchBizType(t) {
+      if (!BIZ_PRESETS[t]) return;
+      state.bizType = t;
+      const preset = BIZ_PRESETS[t];
+      const p = getParams();
+      if (!p.org) state.orgName = preset.defaultName;
+      state.theme = preset.theme;
+      state.webTab = 'overview';
+      state.miniTab = 'home';
+      renderAll();
+      showToast('已切换至「' + preset.label + '」演示模板');
+    }
+    function setTheme(k) { state.theme = k; renderAll(); }
+    function setViewMode(m) { state.viewMode = m; renderLayout(); }
+    function setMobileView(v) { state.mobileView = v; renderLayout(); }
+    function toggleClean() { state.cleanMode = !state.cleanMode; renderLayout(); }
+    function resetDemo() { state = createInitialState(); renderAll(); showToast('已恢复演示初始数据'); }
+    function openModal(title, html) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalContent').innerHTML = html;
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+    }
+    function closeModal() { document.getElementById('modalBackdrop').classList.add('hidden'); }
+
+    /* ===== 核心联动动作 ===== */
+    function submitCakeOrder() {
+      const item = state.cakeItems.find(x => x.id === state.cakeDraft.itemId) || state.cakeItems[0];
+      const price = state.cakeDraft.size.includes('8寸') ? item.price8 : item.price6;
+      const id = 'CK-' + Math.floor(2042 + Math.random() * 900);
+      state.orders.cake.unshift({
+        id,
+        customer: '林小美 138****6699',
+        detail: `${item.name} · ${state.cakeDraft.size} · 祝福:${state.cakeDraft.bless || '无'}`,
+        time: `${state.cakeDraft.slot} ${state.cakeDraft.mode}`,
+        amount: price,
+        status: '待接单'
+      });
+      state.miniTab = 'mine';
+      state.webTab = 'orders';
+      renderAll();
+      showToast(`收到新蛋糕预订 ${id}（¥${price}），0平台抽佣！`);
+      showWxPush(`【${state.orgName}】预订成功！单号 ${id}，${state.cakeDraft.slot}${state.cakeDraft.mode}。`);
+      document.getElementById('syncText').textContent = `顾客刚在小程序下单「${item.name}（¥${price}）」，商家工作台已实时收到排产单！`;
+    }
+
+    function advanceCakeStatus(id) {
+      const o = state.orders.cake.find(x => x.id === id);
+      if (!o) return;
+      o.status = o.status === '待接单' ? '制作中' : '可自提/已派送';
+      renderAll();
+      showWxPush(`【${state.orgName}】您的蛋糕单 ${id} 状态更新为：${o.status}！`);
+      showToast(`订单 ${id} 已更新为「${o.status}」并通知顾客`);
+    }
+
+    function joinFruitGroup(itemId) {
+      const item = state.fruitItems.find(x => x.id === itemId);
+      if (!item || item.left <= 0) return;
+      item.joined += 1;
+      item.left -= 1;
+      const code = String(Math.floor(1000 + Math.random() * 8999));
+      const id = 'FR-' + Math.floor(8840 + Math.random() * 900);
+      state.orders.fruit.unshift({
+        id,
+        customer: '王女士 139****3311',
+        detail: `${item.name} ×1`,
+        code,
+        time: '今天 20:00 前到店核销',
+        amount: item.price,
+        status: '待核销'
+      });
+      state.memberBalance = Math.max(0, Number((state.memberBalance - item.price).toFixed(1)));
+      state.miniTab = 'cart';
+      state.webTab = 'orders';
+      renderAll();
+      showToast(`新团购单 ${id}，核销码 ${code} 已同步工作台！`);
+      showWxPush(`【${state.orgName}】跟团成功！核销码：${code}，请凭码到店自提。`);
+      document.getElementById('syncText').textContent = `社区邻居刚跟团「${item.name}」，核销码 ${code} 已实时同步至核销清单！`;
+    }
+
+    function verifyFruitOrder(id) {
+      const o = state.orders.fruit.find(x => x.id === id);
+      if (!o) return;
+      o.status = '已完成';
+      o.time = nowTime() + ' 已核销提货';
+      renderAll();
+      showToast(`核销码 ${o.code} 已核销完成`);
+      showWxPush(`【${state.orgName}】核销码 ${o.code} 已提货成功，感谢支持本地鲜果！`);
+    }
+
+    function orderWaterNow() {
+      if (state.waterTickets <= 0) {
+        showToast('水票已用完，请先点「买水票」充值');
+        state.miniTab = 'cart'; renderMini(); return;
+      }
+      state.waterTickets -= 1;
+      const id = 'WT-' + Math.floor(5110 + Math.random() * 900);
+      state.orders.water.unshift({
+        id,
+        customer: '李女士 · 滨河小区6栋2单元301',
+        detail: '秦巴山泉18.9L ×1桶（扣1张电子水票）',
+        time: `今天 ${nowTime()} 下单`,
+        amount: 15,
+        status: '待配送'
+      });
+      state.miniTab = 'mine';
+      state.webTab = 'orders';
+      renderAll();
+      showToast(`收到新叫水单 ${id}！剩余水票 ${state.waterTickets} 张`);
+      showWxPush(`【${state.orgName}】已收到叫水！师傅预计30分钟送达，剩余水票 ${state.waterTickets} 张。`);
+      document.getElementById('syncText').textContent = `顾客刚在小程序「一键叫水」，工作台已自动派单并扣减 1 张电子水票！`;
+    }
+
+    function buyWaterTicket(itemId) {
+      const it = state.waterItems.find(x => x.id === itemId);
+      if (!it) return;
+      state.waterTickets += it.count;
+      state.miniTab = 'home';
+      renderAll();
+      showToast(`水票充值成功！+${it.count} 张，锁客实收 ¥${it.price}`);
+      showWxPush(`【${state.orgName}】购买成功！到账 ${it.count} 张电子水票，当前可用 ${state.waterTickets} 张。`);
+    }
+
+    function dispatchWater(id) {
+      const o = state.orders.water.find(x => x.id === id);
+      if (!o) return;
+      o.status = o.status === '待配送' ? '配送中' : '已送达';
+      renderAll();
+      showToast(`水单 ${id} 已更新为：${o.status}`);
+      showWxPush(`【${state.orgName}】您的桶装水单 ${id} 状态更新为：${o.status}！`);
+    }
+
+    function topupFruitBalance() {
+      state.memberBalance = Number((state.memberBalance + 200).toFixed(1));
+      renderAll();
+      showToast('储值成功 +¥200（送¥20体验券）');
+      showWxPush(`【${state.orgName}】会员储值成功，当前余额 ¥${state.memberBalance}`);
+    }
+
+    /* ===== 渲染 ===== */
+    function renderBrand() {
+      const th = THEMES[state.theme] || THEMES.rose;
+      document.body.style.setProperty('--brand', th.main);
+      document.body.style.setProperty('--brand-dark', th.dark);
+      document.body.style.setProperty('--brand-soft', th.soft);
+      const preset = BIZ_PRESETS[state.bizType];
+      const nm = state.orgName || preset.defaultName;
+      document.title = nm + ' · 独立小程序与工作台演示';
+      const inp = document.getElementById('orgNameInput');
+      if (document.activeElement !== inp) inp.value = nm;
+      document.getElementById('webOrgTitle').textContent = nm;
+      document.getElementById('miniOrgTitle').textContent = nm;
+      document.getElementById('mobileOrgLabel').textContent = nm;
+      document.getElementById('webLogo').textContent = nm.slice(0, 2);
+      document.getElementById('webRoleSub').textContent = preset.sub;
+      document.getElementById('miniTagBadge').textContent = preset.label;
+      ['cake','fruit','water'].forEach(k => {
+        document.getElementById('type-' + k).className = 'seg-btn ' + (state.bizType === k ? 'active' : '');
+      });
+      document.querySelectorAll('.color-dot').forEach(d => d.classList.toggle('active', d.dataset.color === state.theme));
+    }
+
+    function renderLayout() {
+      document.getElementById('demoTopbar').classList.toggle('hidden', state.cleanMode);
+      document.getElementById('cleanRestoreBtn').classList.toggle('hidden', !state.cleanMode || getParams().clean);
+      const web = document.getElementById('webPanel');
+      const mini = document.getElementById('miniPanel');
+      const isMob = window.innerWidth <= 960;
+      ['split','web','mini'].forEach(m => {
+        document.getElementById('mode-' + m).className = 'seg-btn ' + (state.viewMode === m ? 'active' : '');
+      });
+      document.getElementById('m-mode-mini').className = 'seg-btn ' + (state.mobileView === 'mini' ? 'active' : '');
+      document.getElementById('m-mode-web').className = 'seg-btn ' + (state.mobileView === 'web' ? 'active' : '');
+      if (isMob) {
+        web.classList.toggle('hidden', state.mobileView !== 'web');
+        mini.classList.toggle('hidden', state.mobileView !== 'mini');
+      } else {
+        web.classList.toggle('hidden', state.viewMode === 'mini');
+        mini.classList.toggle('hidden', state.viewMode === 'web');
+        mini.style.margin = state.viewMode === 'mini' ? '0 auto' : '';
+      }
+    }
+
+    function renderWeb() {
+      const preset = BIZ_PRESETS[state.bizType];
+      const list = state.orders[state.bizType];
+      const pending = list.filter(o => o.status.includes('待')).length;
+      document.getElementById('webNav').innerHTML = preset.tabs.map(t => `
+        <button class="nav-item ${state.webTab === t.id ? 'active' : ''}" onclick="state.webTab='${t.id}';renderWeb();">
+          <span>${t.label}</span>
+          ${t.id === 'orders' && pending ? `<span class="badge badge-warning">${pending}</span>` : ''}
+        </button>
+      `).join('');
+
+      const rev = list.reduce((s, o) => s + Number(o.amount || 0), 0);
+      const saved = Math.round(rev * preset.feeRate * 30); // 按月估算省下佣金
+      const titleEl = document.getElementById('pageTitle');
+      const subEl = document.getElementById('pageSub');
+      const actEl = document.getElementById('pageActions');
+      const bodyEl = document.getElementById('webContent');
+      actEl.innerHTML = `<button class="btn btn-primary" onclick="state.webTab='orders';renderWeb();">查看待处理订单 (${pending})</button>`;
+
+      if (state.webTab === 'overview') {
+        titleEl.textContent = preset.tabs[0].label;
+        subEl.textContent = preset.feeDesc + '，老顾客全部沉淀在自己店里';
+        bodyEl.innerHTML = `
+          <div class="kpi-grid">
+            <div class="card"><div class="kpi-label">今日小程序订单</div><div class="kpi-val mono">${list.length} <span style="font-size:12px;color:var(--fg-muted);">单</span></div><div class="kpi-sub">待处理 ${pending} 单</div></div>
+            <div class="card"><div class="kpi-label">今日直收流水</div><div class="kpi-val mono brand-text">¥${rev.toFixed(1)}</div><div class="kpi-sub">0% 平台抽佣</div></div>
+            <div class="card"><div class="kpi-label">估算月省平台扣点</div><div class="kpi-val mono" style="color:var(--success);">¥${saved.toLocaleString()}</div><div class="kpi-sub">省 1 个月就回本</div></div>
+            <div class="card"><div class="kpi-label">沉淀复购老客</div><div class="kpi-val mono">${state.bizType==='water' ? '剩'+state.waterTickets+'票' : '186'}</div><div class="kpi-sub">随时微信发新品活动</div></div>
+          </div>
+          <div class="save-compare">
+            <div class="compare-box">
+              <div style="font-size:12px;color:var(--fg-muted);font-weight:600;">用第三方外卖/团购平台</div>
+              <div style="font-size:18px;font-weight:800;margin-top:6px;color:var(--error);">每单扣 ${Math.round(preset.feeRate*100)}% 佣金</div>
+              <div style="font-size:12px;color:var(--fg-muted);margin-top:6px;">• 顾客搜店名旁边全是同行竞价广告<br>• 客户信息在平台手里，无法直接发活动<br>• 节假日/旺季越卖给平台交钱越多</div>
+            </div>
+            <div class="compare-box" style="background:var(--card);border-color:var(--brand);">
+              <div class="brand-text" style="font-size:12px;font-weight:700;">用「${esc(state.orgName)}」独立小程序</div>
+              <div style="font-size:18px;font-weight:800;margin-top:6px;color:var(--success);">0 平台抽佣 · 首年仅 ¥1,580</div>
+              <div style="font-size:12px;color:var(--fg-muted);margin-top:6px;">• 微信直接搜本店名下单，品牌体面<br>• 客户微信号/地址/余额全在本店手里<br>• 商洛本地上门教会，当天可用</div>
+            </div>
+          </div>
+          <div class="card card-flush">
+            <div style="padding:12px 15px;border-bottom:1px solid var(--border);font-weight:700;font-size:14px;">最新订单动态</div>
+            ${renderOrdersTable(list.slice(0, 4))}
+          </div>
+        `;
+      } else if (state.webTab === 'orders') {
+        titleEl.textContent = preset.tabs[1].label;
+        subEl.textContent = '与右侧客户手机小程序实时互通，点击按钮状态秒推送微信';
+        bodyEl.innerHTML = `<div class="card card-flush">${renderOrdersTable(list)}</div>`;
+      } else {
+        titleEl.textContent = preset.tabs[2].label;
+        subEl.textContent = '所有商品价格、图片、套餐均可在后台随时修改并同步小程序';
+        if (state.bizType === 'cake') {
+          bodyEl.innerHTML = `<div class="card card-flush"><div class="table-wrap"><table><thead><tr><th>蛋糕款式</th><th>6寸售价</th><th>8寸售价</th><th>标签</th></tr></thead><tbody>${state.cakeItems.map(i => `<tr><td><strong>${esc(i.name)}</strong></td><td class="mono">¥${i.price6}</td><td class="mono">¥${i.price8}</td><td><span class="badge badge-brand">${esc(i.tag)}</span></td></tr>`).join('')}</tbody></table></div></div>`;
+        } else if (state.bizType === 'fruit') {
+          bodyEl.innerHTML = `<div class="card card-flush"><div class="table-wrap"><table><thead><tr><th>团购水果</th><th>团购价</th><th>原价</th><th>已跟团</th><th>剩余份数</th></tr></thead><tbody>${state.fruitItems.map(i => `<tr><td><strong>${esc(i.name)}</strong></td><td class="mono brand-text"><strong>¥${i.price}</strong></td><td class="mono">${esc(i.origin)}</td><td class="mono">${i.joined} 人</td><td class="mono">${i.left} 份</td></tr>`).join('')}</tbody></table></div></div>`;
+        } else {
+          bodyEl.innerHTML = `<div class="card card-flush"><div class="table-wrap"><table><thead><tr><th>水票套餐</th><th>售价</th><th>实际桶数</th><th>锁客亮点</th></tr></thead><tbody>${state.waterItems.map(i => `<tr><td><strong>${esc(i.name)}</strong></td><td class="mono brand-text"><strong>¥${i.price}</strong></td><td class="mono">${i.count} 桶</td><td><span class="badge badge-brand">${esc(i.bonus)}</span></td></tr>`).join('')}</tbody></table></div></div>`;
+        }
+      }
+    }
+
+    function renderOrdersTable(rows) {
+      return `<div class="table-wrap"><table><thead><tr><th>单号</th><th>顾客 / 地址</th><th>内容</th><th>金额</th><th>状态</th><th style="text-align:right;">操作</th></tr></thead><tbody>${
+        rows.map(o => {
+          const isDone = o.status.includes('完成') || o.status.includes('送达') || o.status.includes('可自提');
+          const actFn = state.bizType === 'cake' ? `advanceCakeStatus('${o.id}')` : (state.bizType === 'fruit' ? `verifyFruitOrder('${o.id}')` : `dispatchWater('${o.id}')`);
+          const actLbl = state.bizType === 'cake' ? (o.status==='待接单'?'接单制作':'完成通知') : (state.bizType === 'fruit' ? '核销提货' : (o.status==='待配送'?'派单配送':'确认送达'));
+          return `<tr>
+            <td class="mono"><strong>${esc(o.id)}</strong></td>
+            <td><div><strong>${esc(o.customer)}</strong></div><div style="color:var(--fg-muted);">${esc(o.time)}</div></td>
+            <td>${esc(o.detail)}${o.code ? ` <span class="badge badge-brand mono">核销码 ${esc(o.code)}</span>` : ''}</td>
+            <td class="mono"><strong>¥${o.amount}</strong></td>
+            <td><span class="badge ${isDone?'badge-success':'badge-warning'}">${esc(o.status)}</span></td>
+            <td style="text-align:right;">${isDone ? '<span style="color:var(--fg-muted);">已完成</span>' : `<button class="btn btn-primary btn-sm" onclick="${actFn}">${actLbl}</button>`}</td>
+          </tr>`;
+        }).join('')
+      }</tbody></table></div>`;
+    }
+
+    function renderMini() {
+      const preset = BIZ_PRESETS[state.bizType];
+      document.getElementById('miniTabBar').innerHTML = preset.miniTabs.map(t => `
+        <button class="mini-tab-btn ${state.miniTab === t.id ? 'active' : ''}" onclick="state.miniTab='${t.id}';renderMini();">
+          <span>${t.id === 'home' ? '⌂' : (t.id === 'cart' ? '◎' : '≡')}</span>
+          <span>${t.label}</span>
+        </button>
+      `).join('');
+
+      const b = document.getElementById('miniBody');
+      if (state.bizType === 'cake') {
+        if (state.miniTab === 'home') {
+          b.innerHTML = `
+            <div class="mini-hero">
+              <div style="font-size:15px;font-weight:700;">新鲜现做 · 生日蛋糕直订</div>
+              <div style="font-size:12px;opacity:0.9;margin-top:3px;">提前预约免排队 · 微信下单零加价</div>
+            </div>
+            ${state.cakeItems.map(i => `
+              <div class="mini-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <strong style="font-size:13px;">${esc(i.name)}</strong>
+                  <span class="badge badge-brand">${esc(i.tag)}</span>
+                </div>
+                <div style="font-size:12px;color:var(--fg-muted);margin:5px 0 9px;">6寸 <strong class="mono brand-text">¥${i.price6}</strong> · 8寸 <strong class="mono brand-text">¥${i.price8}</strong></div>
+                <button class="btn btn-primary btn-block" onclick="state.cakeDraft.itemId='${i.id}';state.miniTab='cart';renderMini();">选尺寸 / 写祝福语预订</button>
+              </div>
+            `).join('')}
+          `;
+        } else if (state.miniTab === 'cart') {
+          const item = state.cakeItems.find(x => x.id === state.cakeDraft.itemId) || state.cakeItems[0];
+          const price = state.cakeDraft.size.includes('8寸') ? item.price8 : item.price6;
+          b.innerHTML = `
+            <div class="mini-card">
+              <div style="font-weight:700;font-size:13px;margin-bottom:6px;">${esc(item.name)}</div>
+              <div class="form-label">选择尺寸</div>
+              <div class="chip-row" style="margin-bottom:10px;">
+                <button class="chip ${state.cakeDraft.size.includes('6寸')?'active':''}" onclick="state.cakeDraft.size='6寸(3-5人)';renderMini();">6寸 ¥${item.price6}</button>
+                <button class="chip ${state.cakeDraft.size.includes('8寸')?'active':''}" onclick="state.cakeDraft.size='8寸(6-10人)';renderMini();">8寸 ¥${item.price8}</button>
+              </div>
+              <div class="form-label">取货方式</div>
+              <div class="chip-row" style="margin-bottom:10px;">
+                <button class="chip ${state.cakeDraft.mode==='到店自提'?'active':''}" onclick="state.cakeDraft.mode='到店自提';renderMini();">到店自提</button>
+                <button class="chip ${state.cakeDraft.mode==='同城配送'?'active':''}" onclick="state.cakeDraft.mode='同城配送';renderMini();">同城配送</button>
+              </div>
+              <div class="form-label">取货时段</div>
+              <select class="select" style="margin-bottom:10px;" onchange="state.cakeDraft.slot=this.value;">
+                <option ${state.cakeDraft.slot==='今天 18:00'?'selected':''}>今天 18:00</option>
+                <option ${state.cakeDraft.slot==='明天 16:00'?'selected':''}>明天 16:00</option>
+                <option ${state.cakeDraft.slot==='后天 11:00'?'selected':''}>后天 11:00</option>
+              </select>
+              <div class="form-label">蛋糕祝福语</div>
+              <input class="input" value="${esc(state.cakeDraft.bless)}" oninput="state.cakeDraft.bless=this.value;" placeholder="输入祝福语" />
+              <div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0 10px;font-size:13px;">
+                <span>应付总额</span><strong class="mono brand-text" style="font-size:18px;">¥${price}</strong>
+              </div>
+              <button class="btn btn-primary btn-block" onclick="submitCakeOrder()">提交预订（同步工作台）</button>
+            </div>
+          `;
+        } else {
+          b.innerHTML = state.orders.cake.map(o => `
+            <div class="mini-card">
+              <div style="display:flex;justify-content:space-between;"><strong class="mono" style="font-size:12px;">${esc(o.id)}</strong><span class="badge ${o.status.includes('可自提')?'badge-success':'badge-warning'}">${esc(o.status)}</span></div>
+              <div style="font-size:12px;margin-top:5px;">${esc(o.detail)}</div>
+              <div style="font-size:12px;color:var(--fg-muted);margin-top:4px;">${esc(o.time)} · ¥${o.amount}</div>
+            </div>
+          `).join('');
+        }
+      } else if (state.bizType === 'fruit') {
+        if (state.miniTab === 'home') {
+          b.innerHTML = `
+            <div class="mini-hero">
+              <div style="font-size:15px;font-weight:700;">今日社区鲜果接龙</div>
+              <div style="font-size:12px;opacity:0.9;margin-top:3px;">产地直发 · 微信锁定优惠到店自提</div>
+            </div>
+            ${state.fruitItems.map(i => `
+              <div class="mini-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <strong style="font-size:13px;">${esc(i.name)}</strong>
+                  <span style="font-size:12px;color:var(--fg-muted);">剩 ${i.left} 份</span>
+                </div>
+                <div style="margin:6px 0 9px;display:flex;align-items:baseline;gap:8px;">
+                  <strong class="mono brand-text" style="font-size:18px;">¥${i.price}</strong>
+                  <span class="mono" style="font-size:12px;color:var(--fg-subtle);text-decoration:line-through;">${esc(i.origin)}</span>
+                  <span style="font-size:12px;color:var(--fg-muted);margin-left:auto;">已有 ${i.joined} 人接龙</span>
+                </div>
+                <button class="btn btn-primary btn-block" onclick="joinFruitGroup('${i.id}')">立即参团领核销码</button>
+              </div>
+            `).join('')}
+          `;
+        } else if (state.miniTab === 'cart') {
+          b.innerHTML = state.orders.fruit.map(o => `
+            <div class="mini-card">
+              <div style="display:flex;justify-content:space-between;"><strong style="font-size:13px;">${esc(o.detail)}</strong><span class="badge ${o.status==='已完成'?'badge-success':'badge-warning'}">${esc(o.status)}</span></div>
+              <div style="margin:8px 0;padding:10px;border-radius:8px;background:var(--bg);text-align:center;">
+                <div style="font-size:12px;color:var(--fg-muted);">到店提货核销码</div>
+                <div class="mono brand-text" style="font-size:24px;font-weight:800;letter-spacing:4px;">${esc(o.code)}</div>
+              </div>
+              <div style="font-size:12px;color:var(--fg-muted);">${esc(o.time)} · 实付 ¥${o.amount}</div>
+            </div>
+          `).join('');
+        } else {
+          b.innerHTML = `
+            <div class="mini-hero">
+              <div style="font-size:12px;opacity:0.86;">会员储值余额</div>
+              <div class="mono" style="font-size:30px;font-weight:800;margin-top:4px;">¥${state.memberBalance.toFixed(1)}</div>
+              <div style="font-size:12px;opacity:0.88;margin-top:4px;">储值锁客 · 到店报手机号/扫码直接扣款</div>
+            </div>
+            <button class="btn btn-primary btn-block" onclick="topupFruitBalance()">模拟储值 ¥200（送¥20果券）</button>
+          `;
+        }
+      } else {
+        if (state.miniTab === 'home') {
+          b.innerHTML = `
+            <div class="mini-hero">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div><div style="font-size:12px;opacity:0.86;">我的电子水票</div><div class="mono" style="font-size:30px;font-weight:800;margin-top:2px;">${state.waterTickets} <span style="font-size:13px;font-weight:500;">张</span></div></div>
+                <button class="btn btn-outline btn-sm" style="color:var(--brand);border:none;" onclick="state.miniTab='cart';renderMini();">买水票</button>
+              </div>
+              <div style="font-size:12px;opacity:0.9;margin-top:6px;">默认地址：滨河小区6栋2单元301</div>
+            </div>
+            <button class="btn btn-primary btn-block" style="padding:13px;font-size:14px;" onclick="orderWaterNow()">一键叫水 1 桶（自动扣1张票）</button>
+            <div class="mini-card">
+              <div style="font-weight:700;font-size:13px;margin-bottom:5px;">为什么水站老板都爱用？</div>
+              <div style="font-size:12px;color:var(--fg-muted);">• 告别忙时电话漏接、地址听错<br>• 客户提前买 10 送 1 电子水票，牢牢锁客<br>• 每次叫水工作台直接派单核销，不错账</div>
+            </div>
+          `;
+        } else if (state.miniTab === 'cart') {
+          b.innerHTML = state.waterItems.map(i => `
+            <div class="mini-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;"><strong style="font-size:13px;">${esc(i.name)}</strong><span class="badge badge-brand">${esc(i.bonus)}</span></div>
+              <div style="font-size:12px;color:var(--fg-muted);margin:5px 0 9px;">共得 ${i.count} 桶 · 仅 <strong class="mono brand-text" style="font-size:16px;">¥${i.price}</strong></div>
+              <button class="btn btn-primary btn-block" onclick="buyWaterTicket('${i.id}')">模拟购买（水票+${i.count}）</button>
+            </div>
+          `).join('');
+        } else {
+          b.innerHTML = state.orders.water.map(o => `
+            <div class="mini-card">
+              <div style="display:flex;justify-content:space-between;"><strong class="mono" style="font-size:12px;">${esc(o.id)}</strong><span class="badge ${o.status==='已送达'?'badge-success':'badge-warning'}">${esc(o.status)}</span></div>
+              <div style="font-size:12px;margin-top:5px;">${esc(o.detail)}</div>
+              <div style="font-size:12px;color:var(--fg-muted);margin-top:4px;">${esc(o.customer)} · ${esc(o.time)}</div>
+            </div>
+          `).join('');
+        }
+      }
+    }
+
+    function renderAll() { renderBrand(); renderLayout(); renderWeb(); renderMini(); }
+    document.getElementById('orgNameInput').addEventListener('input', e => {
+      state.orgName = e.target.value.trim() || BIZ_PRESETS[state.bizType].defaultName;
+      renderBrand();
+    });
+    window.addEventListener('resize', renderLayout);
+    renderAll();
+  </script>
+</body>
+</html>
