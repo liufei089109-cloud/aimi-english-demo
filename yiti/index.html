@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>艺体素养工作台与小程序 · 舞蹈 / 画画 / 写作演示</title>
+  <style>
+    .app-shell {
+      --bg: #f6f4fa;
+      --card: #ffffff;
+      --sidebar: #faf8fc;
+      --content: #efeaf6;
+      --border: #e4ddec;
+      --border-soft: #f0ecf5;
+      --fg: #18181b;
+      --fg-muted: #71717a;
+      --fg-subtle: #a1a1aa;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --brand: #db2777;
+      --brand-dark: #be185d;
+      --brand-soft: rgba(219, 39, 119, 0.11);
+      --radius: 12px;
+      --shadow-sm: 0 1px 2px rgba(24,24,27,0.05);
+      --shadow-md: 0 10px 28px -10px rgba(24,24,27,0.16);
+      --shadow-phone: 0 22px 48px -14px rgba(24,24,27,0.26);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+      font-size: 14px; line-height: 1.5;
+    }
+    button, input, select, textarea { font-family: inherit; font-size: inherit; }
+    button { cursor: pointer; border: none; background: transparent; color: inherit; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .brand-bg { background: var(--brand); color: #fff; }
+    .brand-text { color: var(--brand); }
+    .brand-soft { background: var(--brand-soft); color: var(--brand); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 7px 13px; border-radius: 8px; font-size: 12px; font-weight: 600; white-space: nowrap; transition: all 0.15s;
+    }
+    .btn-primary { background: var(--brand); color: #fff; }
+    .btn-primary:hover { background: var(--brand-dark); }
+    .btn-outline { background: var(--card); border: 1px solid var(--border); color: var(--fg); }
+    .btn-soft { background: var(--brand-soft); color: var(--brand); }
+    .btn-sm { padding: 5px 10px; border-radius: 6px; font-size: 12px; }
+    .btn-block { width: 100%; padding: 9px 14px; }
+
+    .input, .select, .textarea {
+      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--card); color: var(--fg); font-size: 13px; outline: none;
+    }
+    .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+    .badge-brand { background: var(--brand-soft); color: var(--brand); }
+    .badge-success { background: var(--success-bg); color: var(--success); }
+    .badge-warning { background: var(--warning-bg); color: var(--warning); }
+
+    .topbar { position: sticky; top: 0; z-index: 30; background: var(--card); border-bottom: 1px solid var(--border); padding: 10px 16px; }
+    .topbar-inner { max-width: 1520px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .topbar-left, .topbar-right { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .org-input { width: 168px; padding: 5px 10px; font-size: 12px; font-weight: 600; }
+    .color-dots { display: flex; gap: 6px; align-items: center; }
+    .color-dot { width: 18px; height: 18px; border-radius: 999px; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--border); }
+    .color-dot.active { box-shadow: 0 0 0 2px var(--fg); }
+
+    .seg-control { display: inline-flex; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 2px; gap: 2px; }
+    .seg-btn { padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; color: var(--fg-muted); white-space: nowrap; }
+    .seg-btn.active { background: var(--brand); color: #fff; }
+
+    .sync-bar { background: var(--content); border-bottom: 1px solid var(--border); padding: 7px 16px; font-size: 12px; color: var(--fg-muted); }
+    .sync-bar-inner { max-width: 1520px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+    .mobile-switcher {
+      display: none; position: sticky; top: 0; z-index: 25;
+      background: var(--card); border-bottom: 1px solid var(--border);
+      padding: 10px 12px; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .main-wrap { max-width: 1520px; margin: 0 auto; padding: 18px 16px 32px; display: flex; gap: 20px; align-items: flex-start; }
+
+    .web-shell { flex: 1; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow-sm); display: flex; overflow: hidden; min-height: 690px; }
+    .web-sidebar { width: 210px; flex-shrink: 0; background: var(--sidebar); border-right: 1px solid var(--border); display: flex; flex-direction: column; }
+    .brand-box { padding: 15px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+    .brand-logo { width: 38px; height: 38px; border-radius: 10px; background: var(--brand); color: #fff; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .web-nav { padding: 10px 8px; display: flex; flex-direction: column; gap: 4px; }
+    .nav-item { display: flex; align-items: center; justify-content: space-between; padding: 9px 11px; border-radius: 8px; font-size: 13px; font-weight: 500; color: var(--fg-muted); text-align: left; white-space: nowrap; }
+    .nav-item.active { background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+    .sidebar-footer { margin-top: auto; padding: 12px 14px; border-top: 1px solid var(--border); font-size: 12px; color: var(--fg-muted); }
+
+    .web-main { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--bg); }
+    .page-header { background: var(--card); border-bottom: 1px solid var(--border); padding: 14px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .page-title { margin: 0; font-size: 16px; font-weight: 700; }
+    .page-sub { margin: 2px 0 0; font-size: 12px; color: var(--fg-muted); }
+    .page-body { padding: 16px 20px 24px; display: flex; flex-direction: column; gap: 14px; }
+
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px; box-shadow: var(--shadow-sm); }
+    .card-flush { padding: 0; overflow: hidden; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .kpi-label { font-size: 12px; color: var(--fg-muted); }
+    .kpi-val { font-size: 22px; font-weight: 800; margin-top: 4px; }
+    .album-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .album-tile {
+      border-radius: 10px; padding: 14px; border: 1px solid var(--border); background: var(--brand-soft);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; }
+    th { padding: 10px 12px; background: var(--sidebar); color: var(--fg-muted); border-bottom: 1px solid var(--border); font-weight: 600; white-space: nowrap; }
+    td { padding: 11px 12px; border-bottom: 1px solid var(--border-soft); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+
+    .mini-col { width: 368px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; position: sticky; top: 72px; }
+    .phone-frame {
+      width: 356px; max-width: 100%; height: 672px; border-radius: 36px; border: 8px solid #18181b;
+      background: var(--bg); overflow: hidden; display: flex; flex-direction: column; position: relative; box-shadow: var(--shadow-phone);
+    }
+    .mini-header { background: var(--brand); color: #fff; padding: 12px 16px 10px; flex-shrink: 0; }
+    .mini-status { display: flex; justify-content: space-between; font-size: 12px; opacity: 0.9; margin-bottom: 7px; }
+    .mini-nav-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .wx-capsule { display: inline-flex; align-items: center; gap: 7px; padding: 3px 9px; border-radius: 999px; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.28); font-size: 12px; }
+    .mini-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .mini-hero { background: var(--brand); color: #fff; border-radius: 14px; padding: 14px; }
+    .mini-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .mini-tabbar { background: var(--card); border-top: 1px solid var(--border); padding: 7px 6px; display: grid; grid-template-columns: repeat(3, 1fr); flex-shrink: 0; }
+    .mini-tab-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px; color: var(--fg-muted); padding: 3px 0; }
+    .mini-tab-btn.active { color: var(--brand); font-weight: 700; }
+
+    .wx-push {
+      position: absolute; left: 10px; right: 10px; top: 74px; z-index: 20;
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; box-shadow: var(--shadow-md); display: flex; gap: 9px; align-items: flex-start;
+    }
+    .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); z-index: 60; background: #18181b; color: #fff; padding: 10px 18px; border-radius: 10px; font-size: 12px; font-weight: 500; box-shadow: var(--shadow-md); }
+
+    @media (max-width: 1120px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .album-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 960px) {
+      .desktop-only { display: none !important; }
+      .mobile-switcher { display: flex; }
+      .main-wrap { padding: 12px 10px 28px; flex-direction: column; align-items: center; }
+      .web-shell { flex-direction: column; width: 100%; min-height: auto; }
+      .web-sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
+      .web-nav { flex-direction: row; overflow-x: auto; padding: 8px; }
+      .sidebar-footer { display: none; }
+      .mini-col { position: static; width: 100%; }
+      .phone-frame { width: 100%; max-width: 420px; height: 640px; border-width: 6px; border-radius: 26px; }
+    }
+  </style>
+</head>
+<body class="app-shell">
+
+  <header id="demoTopbar" class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <span class="badge badge-brand">艺体素养三合一演示</span>
+        <div class="seg-control">
+          <button id="type-dance" class="seg-btn active" onclick="switchType('dance')">舞蹈培训</button>
+          <button id="type-art" class="seg-btn" onclick="switchType('art')">画画美术</button>
+          <button id="type-writing" class="seg-btn" onclick="switchType('writing')">写作作文</button>
+        </div>
+        <input id="orgNameInput" class="input org-input" type="text" maxlength="18" value="星舞飞扬艺术培训" placeholder="输入机构名换皮" />
+        <div class="color-dots">
+          <button class="color-dot active" data-color="pink" onclick="setTheme('pink')" style="background:#db2777" aria-label="艺舞玫粉"></button>
+          <button class="color-dot" data-color="teal" onclick="setTheme('teal')" style="background:#0d9488" aria-label="画室青岚"></button>
+          <button class="color-dot" data-color="indigo" onclick="setTheme('indigo')" style="background:#4f46e5" aria-label="书韵靛蓝"></button>
+          <button class="color-dot" data-color="orange" onclick="setTheme('orange')" style="background:#ea580c" aria-label="阳光暖橙"></button>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="seg-control desktop-only">
+          <button id="mode-split" class="seg-btn active" onclick="setViewMode('split')">双端联动</button>
+          <button id="mode-web" class="seg-btn" onclick="setViewMode('web')">仅工作台</button>
+          <button id="mode-mini" class="seg-btn" onclick="setViewMode('mini')">仅小程序</button>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="toggleClean()">纯净视图</button>
+        <button class="btn btn-outline btn-sm" onclick="resetDemo()">重置演示</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="mobileSwitcher" class="mobile-switcher">
+    <div id="mobileOrgLabel" class="truncate" style="font-weight:700; font-size:14px;">星舞飞扬艺术培训</div>
+    <div class="seg-control">
+      <button id="m-mode-mini" class="seg-btn active" onclick="setMobileView('mini')">微信小程序</button>
+      <button id="m-mode-web" class="seg-btn" onclick="setMobileView('web')">教务工作台</button>
+    </div>
+  </div>
+
+  <div class="sync-bar">
+    <div class="sync-bar-inner">
+      <span id="syncText">双端实时同步：工作台点名消课、发布课堂风采/作品点评，家长微信秒收提醒并可一键转发朋友圈招新！</span>
+      <button id="cleanRestoreBtn" class="btn btn-soft btn-sm hidden" onclick="toggleClean()">显示换皮栏</button>
+    </div>
+  </div>
+
+  <main class="main-wrap">
+    <section id="webPanel" class="web-shell">
+      <aside class="web-sidebar">
+        <div class="brand-box">
+          <div id="webLogo" class="brand-logo">星舞</div>
+          <div style="min-width:0;">
+            <div id="webOrgTitle" class="truncate" style="font-weight:700; font-size:14px;">星舞飞扬艺术培训</div>
+            <div id="webSub" class="truncate" style="font-size:12px; color:var(--fg-muted);">艺体教务工作台</div>
+          </div>
+        </div>
+        <nav id="webNav" class="web-nav"></nav>
+        <div class="sidebar-footer">
+          <div><strong>独立冠名小程序</strong></div>
+          <div style="margin-top:2px;">消课提醒 · 成长档案 · 续费预警</div>
+        </div>
+      </aside>
+      <div class="web-main">
+        <div class="page-header">
+          <div><h1 id="pageTitle" class="page-title">排课与点名消课</h1><p id="pageSub" class="page-sub">告别纸质点名表，自动扣课时并累计老师课时费</p></div>
+          <div id="pageActions" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+        </div>
+        <div id="webContent" class="page-body"></div>
+      </div>
+    </section>
+
+    <aside id="miniPanel" class="mini-col">
+      <div style="width:100%; max-width:356px; background:var(--card); border:1px solid var(--border); border-radius:10px; padding:7px 11px; display:flex; align-items:center; justify-content:space-between; font-size:12px;">
+        <span style="color:var(--fg-muted); font-weight:600;">家长小程序端</span>
+        <span id="miniTag" class="badge badge-brand">舞蹈风采档案</span>
+      </div>
+      <div class="phone-frame">
+        <div class="mini-header">
+          <div class="mini-status"><span class="mono" style="font-weight:600;">17:10</span><span class="mono">5G · 96%</span></div>
+          <div class="mini-nav-row">
+            <div id="miniOrgTitle" class="truncate" style="font-weight:700; font-size:15px;">星舞飞扬艺术培训</div>
+            <div class="wx-capsule"><span>•••</span><span style="opacity:0.4;">|</span><span>◎</span></div>
+          </div>
+        </div>
+        <div id="wxPushToast" class="wx-push hidden">
+          <div class="brand-logo" style="width:26px; height:26px; border-radius:7px; font-size:12px;">微</div>
+          <div style="flex:1; min-width:0;">
+            <div style="font-size:12px; font-weight:700;">微信服务通知</div>
+            <div id="wxPushMsg" style="font-size:12px; color:var(--fg-muted); margin-top:2px;"></div>
+          </div>
+        </div>
+        <div id="miniBody" class="mini-body"></div>
+        <div id="miniTabBar" class="mini-tabbar"></div>
+      </div>
+      <p style="font-size:12px; color:var(--fg-muted); text-align:center; margin:0; max-width:340px;">
+        点「确认点名消课」「发点评/风采相册」，看手机端微信推送与剩余课时同步变动！
+      </p>
+    </aside>
+  </main>
+  <div id="webToast" class="toast hidden"></div>
+
+  <script>
+    const THEMES = {
+      pink:   { main: '#db2777', dark: '#be185d', soft: 'rgba(219, 39, 119, 0.11)' },
+      teal:   { main: '#0d9488', dark: '#0f766e', soft: 'rgba(13, 148, 136, 0.11)' },
+      indigo: { main: '#4f46e5', dark: '#4338ca', soft: 'rgba(79, 70, 229, 0.11)' },
+      orange: { main: '#ea580c', dark: '#c2410c', soft: 'rgba(234, 88, 12, 0.11)' }
+    };
+
+    const PRESETS = {
+      dance: {
+        name: '星舞飞扬艺术培训', theme: 'pink', miniTag: '舞蹈风采档案',
+        tab2: '课堂风采与考级', albumTitle: '课堂视频/风采相册（方便家长转发招新）',
+        feeLabel: '考级/演出服费', sampleCourse: '中国舞三级精进班 · 周六 14:00', teacher: '王老师(民族舞)',
+        highlights: [
+          { title: '期末汇报演出排练花絮', desc: '全班下腰与身韵组合展示，家长点赞已达 36 次' },
+          { title: '中国舞 3 级考级模拟点评', desc: '乐感节奏稳定，脚背绷直度提升明显！' }
+        ]
+      },
+      art: {
+        name: '彩绘童心少儿美术', theme: 'teal', miniTag: '画作电子相册',
+        tab2: '作品成长相册', albumTitle: '孩子画作电子档案（每一幅都留档）',
+        feeLabel: '画材/水粉颜料费', sampleCourse: '创意水粉色彩班 · 周日 09:30', teacher: '林老师(油画系)',
+        highlights: [
+          { title: '《秦岭秋色》水彩作品', desc: '冷暖色过渡大胆自然，构图层次感强' },
+          { title: '素描几何体静物写生', desc: '明暗交界线掌握准确，建议加强排线均匀度' }
+        ]
+      },
+      writing: {
+        name: '妙笔生花作文工坊', theme: 'indigo', miniTag: '习作批改点评',
+        tab2: '习作批改与范文', albumTitle: '学生习作星级批改 & 优秀范文库',
+        feeLabel: '教材与作文集费', sampleCourse: '阅读写作提高班 · 周五 18:30', teacher: '周老师(语文主讲)',
+        highlights: [
+          { title: '《难忘的一顿年夜饭》★★★★★', desc: '开头环境描写有画面感，细节动作传神，入选校区范文！' },
+          { title: '《我的寒假计划》★★★★☆', desc: '结构清晰三段式完整，结尾升华可再自然些' }
+        ]
+      }
+    };
+
+    function getParams() {
+      const p = new URLSearchParams(window.location.search);
+      return {
+        type: PRESETS[p.get('type')] ? p.get('type') : '',
+        org: (p.get('org') || '').trim(),
+        color: THEMES[p.get('color')] ? p.get('color') : '',
+        clean: p.get('clean') === '1'
+      };
+    }
+
+    function initState() {
+      const p = getParams();
+      const ty = p.type || 'dance';
+      const pr = PRESETS[ty];
+      return {
+        type: ty,
+        orgName: p.org || pr.name,
+        theme: p.color || pr.theme,
+        cleanMode: p.clean,
+        viewMode: 'split',
+        mobileView: 'mini',
+        webTab: 'attendance', // attendance | album | billing
+        miniTab: 'home', // home | album | renew
+        teacherHours: 16,
+        teacherRate: 130,
+        students: [
+          { id:'s1', name:'苏梓涵', level:'进阶班', remain:14, total:40, status:'正常' },
+          { id:'s2', name:'赵一诺', level:'进阶班', remain:4, total:36, status:'低课时预警' },
+          { id:'s3', name:'刘诗琪', level:'基础班', remain:18, total:40, status:'正常' },
+          { id:'s4', name:'杨子睿', level:'考级班', remain:3, total:32, status:'低课时预警' }
+        ],
+        albums: pr.highlights.map((x, idx) => ({ id:'a'+idx, title:x.title, desc:x.desc, time:'今天 16:10', stars:5 })),
+        materialTotal: 1680
+      };
+    }
+
+    let state = initState();
+    function esc(s) { return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    let tmr = null;
+    function showToast(m) { const el=document.getElementById('webToast'); el.textContent=m; el.classList.remove('hidden'); clearTimeout(tmr); tmr=setTimeout(()=>el.classList.add('hidden'),2600); }
+    let wxT = null;
+    function showWx(m) { const el=document.getElementById('wxPushToast'); document.getElementById('wxPushMsg').textContent=m; el.classList.remove('hidden'); clearTimeout(wxT); wxT=setTimeout(()=>el.classList.add('hidden'),4600); }
+
+    function switchType(t) {
+      state = Object.assign(initState(), { type: t, viewMode: state.viewMode, mobileView: state.mobileView, cleanMode: state.cleanMode });
+      const p = getParams();
+      state.orgName = p.org || PRESETS[t].name;
+      state.theme = PRESETS[t].theme;
+      renderAll();
+      showToast('已切换为「' + PRESETS[t].miniTag + '」模板');
+    }
+    function setTheme(k) { state.theme = k; renderAll(); }
+    function setViewMode(m) { state.viewMode = m; renderLayout(); }
+    function setMobileView(v) { state.mobileView = v; renderLayout(); }
+    function toggleClean() { state.cleanMode = !state.cleanMode; renderLayout(); }
+    function resetDemo() { state = initState(); renderAll(); showToast('已恢复演示数据'); }
+
+    function checkClassAll() {
+      state.students.forEach(s => {
+        s.remain = Math.max(0, s.remain - 1);
+        s.status = s.remain <= 5 ? '低课时预警' : '正常';
+      });
+      state.teacherHours += 1;
+      renderAll();
+      showToast('全班点名消课完成！已扣 1 课时并累计老师课时费');
+      showWx(`【${state.orgName}】苏梓涵本节「${PRESETS[state.type].sampleCourse}」已消课 1 节，当前剩余 ${state.students[0].remain} 节。`);
+      document.getElementById('syncText').textContent = '工作台刚完成点名消课，家长小程序剩余课时及老师课时费已实时同步！';
+    }
+
+    function renewStudent(id) {
+      const s = state.students.find(x => x.id === id);
+      if (!s) return;
+      s.remain += 20;
+      s.total += 20;
+      s.status = '正常';
+      state.materialTotal += 120;
+      renderAll();
+      showToast(`已为 ${s.name} 续费 20 课时（含${PRESETS[state.type].feeLabel}）`);
+      showWx(`【${state.orgName}】${s.name}续费 +20 课时已到账，当前可用 ${s.remain} 节！`);
+    }
+
+    function publishHighlight() {
+      const t = document.getElementById('hlTitle').value.trim() || '最新课堂精彩表现';
+      const d = document.getElementById('hlDesc').value.trim() || '老师点评：课堂状态超级棒，进步明显！';
+      state.albums.unshift({ id:'a'+Date.now(), title:t, desc:d, time:'刚刚', stars:5 });
+      state.miniTab = 'album';
+      renderAll();
+      showToast('已发布至家长小程序！家长可直接截图/转发朋友圈');
+      showWx(`【${state.orgName}】老师刚更新了「${t}」，快点击查看孩子精彩瞬间！`);
+    }
+
+    function renderBrand() {
+      const th = THEMES[state.theme] || THEMES.pink;
+      document.body.style.setProperty('--brand', th.main);
+      document.body.style.setProperty('--brand-dark', th.dark);
+      document.body.style.setProperty('--brand-soft', th.soft);
+      const pr = PRESETS[state.type];
+      const nm = state.orgName || pr.name;
+      document.title = nm + ' · 教务工作台与小程序演示';
+      const inp = document.getElementById('orgNameInput');
+      if (document.activeElement !== inp) inp.value = nm;
+      document.getElementById('webOrgTitle').textContent = nm;
+      document.getElementById('miniOrgTitle').textContent = nm;
+      document.getElementById('mobileOrgLabel').textContent = nm;
+      document.getElementById('webLogo').textContent = nm.slice(0, 2);
+      document.getElementById('miniTag').textContent = pr.miniTag;
+      ['dance','art','writing'].forEach(k => document.getElementById('type-'+k).className = 'seg-btn ' + (state.type===k?'active':''));
+      document.querySelectorAll('.color-dot').forEach(d => d.classList.toggle('active', d.dataset.color === state.theme));
+    }
+
+    function renderLayout() {
+      document.getElementById('demoTopbar').classList.toggle('hidden', state.cleanMode);
+      document.getElementById('cleanRestoreBtn').classList.toggle('hidden', !state.cleanMode || getParams().clean);
+      const web = document.getElementById('webPanel');
+      const mini = document.getElementById('miniPanel');
+      const isMob = window.innerWidth <= 960;
+      ['split','web','mini'].forEach(m => document.getElementById('mode-'+m).className = 'seg-btn ' + (state.viewMode===m?'active':''));
+      document.getElementById('m-mode-mini').className = 'seg-btn ' + (state.mobileView==='mini'?'active':'');
+      document.getElementById('m-mode-web').className = 'seg-btn ' + (state.mobileView==='web'?'active':'');
+      if (isMob) { web.classList.toggle('hidden', state.mobileView!=='web'); mini.classList.toggle('hidden', state.mobileView!=='mini'); }
+      else { web.classList.toggle('hidden', state.viewMode==='mini'); mini.classList.toggle('hidden', state.viewMode==='web'); mini.style.margin = state.viewMode==='mini'?'0 auto':''; }
+    }
+
+    function renderWeb() {
+      const pr = PRESETS[state.type];
+      const lowCnt = state.students.filter(s => s.remain <= 5).length;
+      document.getElementById('webNav').innerHTML = [
+        { id:'attendance', label:'点名消课与预警', badge: lowCnt ? lowCnt+'预警' : '' },
+        { id:'album', label:pr.tab2 },
+        { id:'billing', label:'课时费与'+pr.feeLabel.slice(0,3) }
+      ].map(n => `<button class="nav-item ${state.webTab===n.id?'active':''}" onclick="state.webTab='${n.id}';renderWeb();"><span>${n.label}</span>${n.badge?`<span class="badge badge-warning">${n.badge}</span>`:''}</button>`).join('');
+
+      const tEl = document.getElementById('pageTitle');
+      const sEl = document.getElementById('pageSub');
+      const aEl = document.getElementById('pageActions');
+      const bEl = document.getElementById('webContent');
+      aEl.innerHTML = `<button class="btn btn-primary" onclick="checkClassAll()">全班一键点名消课 (-1)</button>`;
+
+      if (state.webTab === 'attendance') {
+        tEl.textContent = '排课点名与低课时续费预警';
+        sEl.textContent = pr.sampleCourse + ' · ' + pr.teacher;
+        bEl.innerHTML = `
+          <div class="kpi-grid">
+            <div class="card"><div class="kpi-label">在读学员</div><div class="kpi-val mono">${state.students.length} 人</div></div>
+            <div class="card"><div class="kpi-label">续费预警(≤5节)</div><div class="kpi-val mono" style="color:var(--warning);">${lowCnt} 人</div></div>
+            <div class="card"><div class="kpi-label">本月老师已消课</div><div class="kpi-val mono brand-text">${state.teacherHours} 节</div></div>
+            <div class="card"><div class="kpi-label">应发老师课时费</div><div class="kpi-val mono">¥${(state.teacherHours*state.teacherRate).toLocaleString()}</div></div>
+          </div>
+          <div class="card card-flush"><div class="table-wrap"><table><thead><tr><th>学员</th><th>班型</th><th>剩余 / 总课时</th><th>状态</th><th style="text-align:right;">快捷续费</th></tr></thead><tbody>
+            ${state.students.map(s => `<tr>
+              <td><strong>${esc(s.name)}</strong></td>
+              <td>${esc(s.level)}</td>
+              <td class="mono"><strong style="color:${s.remain<=5?'var(--warning)':'var(--fg)'};">${s.remain}</strong> / ${s.total}</td>
+              <td><span class="badge ${s.remain<=5?'badge-warning':'badge-success'}">${esc(s.status)}</span></td>
+              <td style="text-align:right;"><button class="btn btn-soft btn-sm" onclick="renewStudent('${s.id}')">续费 +20 节</button></td>
+            </tr>`).join('')}
+          </tbody></table></div></div>
+        `;
+      } else if (state.webTab === 'album') {
+        tEl.textContent = pr.albumTitle;
+        sEl.textContent = '发布后家长端立刻看到带机构品牌冠名的成长记录，极易发朋友圈带来转介绍';
+        bEl.innerHTML = `
+          <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+            <input id="hlTitle" class="input" placeholder="输入标题（如：本周优秀作品/舞蹈展示）" value="本周课堂高光展示" />
+            <textarea id="hlDesc" class="textarea" rows="2" placeholder="输入老师评语...">孩子们状态特别好，动作/表达非常自信！</textarea>
+            <div><button class="btn btn-primary" onclick="publishHighlight()">发布并推送家长小程序</button></div>
+          </div>
+          <div class="album-grid">
+            ${state.albums.map(a => `<div class="album-tile"><strong style="font-size:13px;">${esc(a.title)}</strong><div style="font-size:12px;color:var(--fg-muted);">${esc(a.desc)}</div><div style="font-size:12px;color:var(--warning);font-weight:700;">${'★'.repeat(a.stars)} · ${esc(a.time)}</div></div>`).join('')}
+          </div>
+        `;
+      } else {
+        tEl.textContent = '师资课时费与杂费汇总';
+        sEl.textContent = '点名消课自动累计应发工资，彻底告别月末人工核账';
+        bEl.innerHTML = `
+          <div class="card"><div class="kpi-label">授课老师：${esc(pr.teacher)}</div><div class="kpi-val mono brand-text">¥${(state.teacherHours*state.teacherRate).toLocaleString()}</div><div style="font-size:12px;color:var(--fg-muted);margin-top:4px;">${state.teacherHours} 课时 × ¥${state.teacherRate}/课时</div></div>
+          <div class="card"><div class="kpi-label">${esc(pr.feeLabel)}累计</div><div class="kpi-val mono">¥${state.materialTotal.toLocaleString()}</div><div style="font-size:12px;color:var(--fg-muted);margin-top:4px;">与学费分开记账，利润清清楚楚</div></div>
+        `;
+      }
+    }
+
+    function renderMini() {
+      const pr = PRESETS[state.type];
+      const stu = state.students[0];
+      document.getElementById('miniTabBar').innerHTML = [
+        { id:'home', label:'我的课时' },
+        { id:'album', label: state.type==='writing'?'批改范文':'成长相册' },
+        { id:'renew', label:'约课/续费' }
+      ].map(t => `<button class="mini-tab-btn ${state.miniTab===t.id?'active':''}" onclick="state.miniTab='${t.id}';renderMini();"><span>●</span><span>${t.label}</span></button>`).join('');
+
+      const b = document.getElementById('miniBody');
+      if (state.miniTab === 'home') {
+        b.innerHTML = `
+          <div class="mini-hero">
+            <div style="font-size:15px;font-weight:700;">${esc(stu.name)} · ${esc(stu.level)}</div>
+            <div style="font-size:12px;opacity:0.86;margin-top:10px;">剩余可用课时</div>
+            <div class="mono" style="font-size:32px;font-weight:800;line-height:1.15;">${stu.remain} <span style="font-size:13px;font-weight:500;">节</span></div>
+          </div>
+          <div class="mini-card"><div style="font-weight:700;font-size:13px;">下节上课提醒</div><div style="font-size:12px;color:var(--fg-muted);margin-top:4px;">${esc(pr.sampleCourse)}<br>${esc(pr.teacher)}</div></div>
+          <div class="mini-card"><div style="font-weight:700;font-size:13px;margin-bottom:4px;">最新动态</div><div style="font-size:12px;color:var(--fg-muted);">${esc(state.albums[0].title)}：${esc(state.albums[0].desc)}</div></div>
+        `;
+      } else if (state.miniTab === 'album') {
+        b.innerHTML = state.albums.map(a => `
+          <div class="mini-card" style="background:var(--brand-soft);border-color:var(--brand);">
+            <strong style="font-size:13px;">${esc(a.title)}</strong>
+            <div style="font-size:12px;color:var(--fg);margin-top:4px;">${esc(a.desc)}</div>
+            <div style="font-size:12px;color:var(--warning);font-weight:700;margin-top:6px;">${'★'.repeat(a.stars)} · ${esc(a.time)}</div>
+          </div>
+        `).join('');
+      } else {
+        b.innerHTML = `
+          <div class="mini-card">
+            <div style="font-weight:700;font-size:13px;">在线续费提醒</div>
+            <div style="font-size:12px;color:var(--fg-muted);margin:6px 0 10px;">当前剩余 ${stu.remain} 课时，推荐续报 20 课时包。</div>
+            <button class="btn btn-primary btn-block" onclick="renewStudent('s1')">模拟续费 +20 课时</button>
+          </div>
+        `;
+      }
+    }
+
+    function renderAll() { renderBrand(); renderLayout(); renderWeb(); renderMini(); }
+    document.getElementById('orgNameInput').addEventListener('input', e => { state.orgName = e.target.value.trim() || PRESETS[state.type].name; renderBrand(); });
+    window.addEventListener('resize', renderLayout);
+    renderAll();
+  </script>
+</body>
+</html>
